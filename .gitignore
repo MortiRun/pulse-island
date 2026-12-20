@@ -1,0 +1,11 @@
+/bin/
+/obj/
+/out/
+/.vs/
+*.user
+*.pfx
+*.key
+*.msix
+*.msixbundle
+.env*
+self-test.txt
