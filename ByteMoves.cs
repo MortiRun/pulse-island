@@ -63,7 +63,7 @@ sealed partial class Island {
             it.Click+=(_,_)=>PreviewByte(9+d/8,d%8);
             look.Items.Add(it);
         }
-        album.Items.Add(look);
+        album.Items.Add(look); look.SubmenuOpened+=(_,_)=>{foreach(var it in look.Items.OfType<MenuItem>())it.IsEnabled=petAtlas?.PixelHeight==2288;};
         album.SubmenuOpened+=(_,_)=>{foreach(var item in album.Items.OfType<MenuItem>())item.IsEnabled=layout.LeftMode=="Питомец BYTE"&&SystemParameters.ClientAreaAnimation;};
         menu.Items.Add(album);
     }
@@ -78,7 +78,7 @@ sealed partial class Island {
         byteDragStart=default;
         if(now<byteStateUntil)return (byteState,ByteColumn(byteState,(now-byteStateStart).TotalMilliseconds));
         if(realPet&&layout.React&&IsMouseOver&&!badge.IsMouseOver&&!playing){
-            var v=Mouse.GetPosition(badge)-new Point(badge.ActualWidth/2,badge.ActualHeight/2);
+            if(petAtlas?.PixelHeight!=2288)return (0,ByteColumn(0,(now-ByteEpoch).TotalMilliseconds)); var v=Mouse.GetPosition(badge)-new Point(badge.ActualWidth/2,badge.ActualHeight/2);
             if(v.Length>16){
                 var d=(16+(int)Math.Round(Math.Atan2(v.Y,v.X)*8/Math.PI))%16;
                 return (9+d/8,d%8);

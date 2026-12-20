@@ -20,8 +20,8 @@ sealed partial class Island {
     void SetupDotFace(ContextMenu menu){
         try{
             if(avatarDisk==null)return;
-            string f=Path.Combine(LocalCompanionDir,"AvatarFrames");
-            foreach(string line in File.ReadLines(Path.Combine(f,"motion.tsv"))){
+            if(CompanionAsset(Path.Combine("AvatarFrames","motion.tsv")) is not { } manifest)return;
+            foreach(string line in File.ReadLines(manifest)){
                 var v=line.Split('\t');
                 if(v.Length!=4||v[0].Length<1||v[0].Length>60||v[0].Any(x=>!(x is >= 'a' and <= 'z' or >= '0' and <= '9' or '-'))||
                     !int.TryParse(v[1],out int n)||n<4||n>180||!int.TryParse(v[2],out int ms)||ms<35||ms>90||!int.TryParse(v[3],out int distinct)||distinct<3)continue;
@@ -56,7 +56,7 @@ sealed partial class Island {
             img.Freeze();
             var result=new CroppedBitmap[clip.Count];
             for(int i=0;i<clip.Count;i++){
-                var b=new CroppedBitmap(img,new Int32Rect((i%8)*144+10,(i/8)*144+10,124,124));b.Freeze();result[i]=b;
+                var b=new CroppedBitmap(img,new Int32Rect((i%8)*144+10,(i/8)*144+10,124,124));b.Freeze(); var colored=ApplyCodexAccent(b); result[i]=colored as CroppedBitmap??new CroppedBitmap(colored,new Int32Rect(0,0,124,124)); result[i].Freeze();
             }
             // Bound steady-state image resources; an album preview does not load everything permanently.
             if(dotImages.Count>=8)dotImages.Remove(dotImages.Keys.First(x=>x!=dotFace));

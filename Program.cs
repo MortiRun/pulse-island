@@ -15,7 +15,11 @@ static class Program {
     [STAThread] public static void Main(string[] args) {
         if(PulseSignals.IsCallback(args)){Environment.ExitCode=PulseSignals.Callback(args);return;}
         using var single = new Mutex(true, @"Local\PulseIsland.Portable.01", out bool created);
-        bool test = false; // Store build: no QA command-line entry point.
+#if DEBUG
+        bool test = args.Contains("--self-test");
+#else
+        bool test = false;
+#endif
         if (!created && !test) return;
         var app = new Application();
         var w = new Island(test);
@@ -127,7 +131,7 @@ sealed partial class Island : Window {
         var menu = new ContextMenu();
         var fold = new MenuItem{Header="Развернуть / свернуть"}; fold.Click+=(_,_)=>Expand(!open);
         var close = new MenuItem{Header="Закрыть Pulse Island"}; close.Click+=(_,_)=>Close();
-        menu.Items.Add(fold);menu.Items.Add(close); ContextMenu=menu; SetupExtras(menu,badge); SetupStudio(menu,items,mediaRow,timerRow,telemetry,header); SetupLayout(menu,header); SetupReactionEvents(); SetupKeyboardReactions(menu); SetupDotFace(menu); SetupPulseMenus(menu); shell.MouseEnter+=(_,_)=>FlashBorder();
+        menu.Items.Add(fold);menu.Items.Add(close); ContextMenu=menu; SetupExtras(menu,badge); SetupStudio(menu,items,mediaRow,timerRow,telemetry,header); SetupLayout(menu,header); SetupReactionEvents(); SetupKeyboardReactions(menu); SetupDotFace(menu); SetupCodexFollow(menu); SetupPulseMenus(menu); shell.MouseEnter+=(_,_)=>FlashBorder();
         SetupCompactMetrics(header,menu); SetupAutoHide(menu); SetupNoticeBubble(menu); PreviewKeyDown+=(_,e)=>{if(e.Key==Key.Escape && open){Expand(false);e.Handled=true;}};
         SizeChanged+=(_,_)=>Position();
         bool initialized=false;
@@ -319,7 +323,7 @@ sealed partial class Island : Window {
         petClock.Interval=TimeSpan.FromMilliseconds(playingNow||nod>0||waving||stockBusy?22:60);
         var (row,col)=ByteFrame(now,animate,realPet,playingNow);
         DrawAdaptive(sample,playingNow,now); PaintProfileMusic(sharedBeat,playingNow); if(playingNow)danceFrames++;
-        int key=row*8+col;
+        if(realPet&&petAtlas!=null&&row>=petAtlas.PixelHeight/208){row=0;col=0;} int key=row*8+col;
         if(realPet&&petAtlas!=null&&lastFrameKey!=key){
             if(!frames.TryGetValue(key,out var f)){
                 var crop=new CroppedBitmap(petAtlas,new Int32Rect(col*192,row*208,192,208));crop.Freeze();f=crop;frames[key]=f;
@@ -653,23 +657,3 @@ sealed partial class Island : Window {
         }catch(Exception ex){File.WriteAllText(Path.Combine(dir,"self-test.txt"),ex.ToString());Application.Current.Shutdown(1);}
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
