@@ -35,14 +35,14 @@ sealed partial class Island {
             var tmp=FilesPath+".new";File.WriteAllText(tmp,JsonSerializer.Serialize(pinned));File.Move(tmp,FilesPath,true);return true;
         }catch{return false;}
     }
-    void EnsureFocus(){if(!focusReady){focusClock.Set(25);focusReady=true;}}
+    void EnsureFocus(){if(!focusReady){focusClock.Set(25);focusReady=true;EnsureFocusMusic();}}
     void AdvanceFocus(){
-        EnsureFocus();isBreak=!isBreak;focusClock.Set(isBreak?5:25);
+        EnsureFocus();StopFocusMusic();isBreak=!isBreak;focusClock.Set(isBreak?5:25);
     }
     void OpenFocus(){
         if(focusWindow is {IsVisible:true}){focusWindow.Activate();return;}
         EnsureFocus();
-        var w=WidgetWindow("Фокус",232);focusWindow=w;
+        var w=WidgetWindow("Фокус",295);w.SizeToContent=SizeToContent.Height;focusWindow=w;
         var p=new StackPanel{Margin=new Thickness(16)};
         p.Children.Add(ST("ФОКУС   /   25 МИН · ПАУЗА 5 МИН",12,true));
         focusFace=ST("",25,true);focusFace.FontFamily=new System.Windows.Media.FontFamily("Consolas");focusFace.Margin=new Thickness(0,7,0,0);p.Children.Add(focusFace);
@@ -50,18 +50,17 @@ sealed partial class Island {
         focusGo=SB("Старт",()=>{focusClock.Toggle();UpdateFocus();});row.Children.Add(focusGo);
         row.Children.Add(SB("Сброс",()=>{focusClock.Reset();UpdateFocus();}));
         row.Children.Add(SB("Сменить этап",()=>{AdvanceFocus();UpdateFocus();}));
-        p.Children.Add(row);p.Children.Add(ST("Следующий этап запускается вручную.",11));
-        w.Content=p;w.Closed+=(_,_)=>{focusWindow=null;focusFace=null;focusGo=null;};UpdateFocus();w.Show();
+        p.Children.Add(row);p.Children.Add(ST("Следующий этап запускается вручную.",11));p.Children.Add(FocusMusicShortcut());
+        w.Content=p;w.Closed+=(_,_)=>{focusWindow=null;focusFace=null;focusGo=null;focusMusicShortcutStatus=null;focusMusicShortcutActivity=null;};UpdateFocus();w.Show();
     }
     void UpdateFocus(){
         if(!focusReady)return;
         if(focusClock.Running&&focusClock.Remaining==TimeSpan.Zero){
-            var finished=isBreak?"Перерыв закончился":"Фокус-сессия закончилась";
-            AdvanceFocus();ShowNotice("Фокус",finished);
-            if(!test)System.Media.SystemSounds.Asterisk.Play();
+            var finished=isBreak?"Можно снова начать работу":"Пора сделать перерыв";
+            AdvanceFocus();EndCountdown("Фокус",finished);
         }
-        if(focusFace!=null)focusFace.Text=(isBreak?"Отдых  ":"Работа  ")+focusClock.Display;
-        if(focusGo!=null)focusGo.Content=focusClock.Running?"Пауза":"Старт";
+        if(focusFace!=null)focusFace.Text=PulseLocale.T(isBreak?"Отдых":"Работа")+"  "+focusClock.Display;
+        if(focusGo!=null)focusGo.Content=PulseLocale.T(focusClock.Running?"Пауза":"Старт");UpdateFocusMusic();
     }
     void OpenFiles(){
         if(filesWindow is {IsVisible:true}){filesWindow.Activate();return;}
@@ -73,7 +72,7 @@ sealed partial class Island {
         emptyNotice.Name="FilesEmptyNotice";emptyNotice.Margin=new Thickness(0,10,0,12);p.Children.Add(emptyNotice);
         var rows=new ListBox{Name="PinnedFileRows",MaxHeight=176,Padding=new Thickness(0),BorderThickness=new Thickness(0),Background=System.Windows.Media.Brushes.Transparent,Margin=new Thickness(0,7,0,9)};
         rows.SetResourceReference(StyleProperty,"Pulse.GlassFiles");
-        System.Windows.Automation.AutomationProperties.SetName(rows,"Закреплённые файлы");
+        System.Windows.Automation.AutomationProperties.SetName(rows,PulseLocale.T("Закреплённые файлы"));
         p.Children.Add(rows);
         var status=ST("До 12 ссылок. Оригиналы не копируются и не удаляются.",11);
         void Render(){
@@ -92,31 +91,31 @@ sealed partial class Island {
         string? Selected()=> (rows.SelectedItem as ListBoxItem)?.Tag as string;
         void OpenSelected(){
             var chosen=Selected();
-            if(!IsPinnedFile(chosen)||!File.Exists(chosen)){status.Text="Сначала выбери доступный файл из списка.";return;}
+            if(!IsPinnedFile(chosen)||!File.Exists(chosen)){status.Text=PulseLocale.T("Сначала выбери доступный файл из списка.");return;}
             try{Process.Start(new ProcessStartInfo(chosen!){UseShellExecute=true});}
-            catch{status.Text="Windows не смогла открыть этот файл.";}
+            catch{status.Text=PulseLocale.T("Windows не смогла открыть этот файл.");}
         }
         rows.MouseDoubleClick+=(_,_)=>OpenSelected();
         var actions=new WrapPanel();
         actions.Children.Add(SB("Добавить файл",()=>{
-            var d=new OpenFileDialog{Title="Файл для быстрого доступа",Filter="Документы и медиа|*.pdf;*.txt;*.md;*.csv;*.docx;*.xlsx;*.pptx;*.jpg;*.jpeg;*.png;*.webp;*.mp4;*.mp3;*.wav",CheckFileExists=true,Multiselect=true};
+            var d=new OpenFileDialog{Title=PulseLocale.T("Файл для быстрого доступа"),Filter=PulseLocale.T("Документы и медиа")+"|*.pdf;*.txt;*.md;*.csv;*.docx;*.xlsx;*.pptx;*.jpg;*.jpeg;*.png;*.webp;*.mp4;*.mp3;*.wav",CheckFileExists=true,Multiselect=true};
             if(d.ShowDialog(w)!=true)return;
             foreach(var f in d.FileNames)if(pinned.Count<12&&IsPinnedFile(f)&&!pinned.Contains(f,StringComparer.OrdinalIgnoreCase))pinned.Add(f);
-            Render();status.Text=SavePins()?$"Ссылок: {pinned.Count} из 12.":"Не удалось сохранить список.";
+            Render();status.Text=SavePins()?PulseLocale.Format("Ссылок: {0} из 12.",pinned.Count):PulseLocale.T("Не удалось сохранить список.");
         }));
         var openButton=SB("Открыть",OpenSelected); actions.Children.Add(openButton);
         var detachButton=SB("Открепить",()=>{
-            if(Selected() is string item){pinned.Remove(item);Render();status.Text=SavePins()?"Убрана только ссылка.":"Не удалось сохранить список.";}
+            if(Selected() is string item){pinned.Remove(item);Render();status.Text=PulseLocale.T(SavePins()?"Убрана только ссылка.":"Не удалось сохранить список.");}
         }); actions.Children.Add(detachButton); openButton.IsEnabled=false;detachButton.IsEnabled=false;rows.SelectionChanged+=(_,_)=>openButton.IsEnabled=detachButton.IsEnabled=rows.SelectedItem!=null;
         p.Children.Add(actions);p.Children.Add(status);Render();w.Content=p;w.Closed+=(_,_)=>filesWindow=null;w.Show();
     }
     static string ClockString(DateTimeOffset utc,string zone,string title){
-        try{var local=TimeZoneInfo.ConvertTime(utc,TimeZoneInfo.FindSystemTimeZoneById(zone));return title+"    "+local.ToString("HH:mm   dd.MM",CultureInfo.InvariantCulture);}
-        catch{return title+"    —";}
+        try{var local=TimeZoneInfo.ConvertTime(utc,TimeZoneInfo.FindSystemTimeZoneById(zone));return PulseLocale.T(title).TrimEnd()+"    "+local.ToString("t",PulseLocale.Culture)+"   "+local.ToString("d",PulseLocale.Culture);}
+        catch{return PulseLocale.T(title).TrimEnd()+"    —";}
     }
     void OpenClocks(){
         if(clocksWindow is {IsVisible:true}){clocksWindow.Activate();return;}
-        var w=WidgetWindow("Мировые часы",243);clocksWindow=w;
+        var w=PulseWindow("Мировые часы",390,258,350,235,true);clocksWindow=w;
         var p=new StackPanel{Margin=new Thickness(16)};
         p.Children.Add(ST("МИРОВЫЕ ЧАСЫ",13,true));
         clockFace=ST("",16,true);clockFace.Margin=new Thickness(0,9,0,0);clockFace.FontFamily=new System.Windows.Media.FontFamily("Consolas");p.Children.Add(clockFace);
@@ -125,7 +124,7 @@ sealed partial class Island {
     void WriteClocks(){
         if(clockFace==null)return;
         var utc=DateTimeOffset.UtcNow;
-        clockFace.Text="Петропавловск "+utc.ToOffset(TimeSpan.FromHours(5)).ToString("HH:mm   dd.MM",CultureInfo.InvariantCulture)+"\n"+
+        clockFace.Text=ClockString(utc,"West Asia Standard Time","Петропавловск ")+"\n"+
            ClockString(utc,"GMT Standard Time","Лондон       ")+"\n"+
            ClockString(utc,"Eastern Standard Time","Нью-Йорк     ")+"\n"+
            ClockString(utc,"Arabian Standard Time","Дубай        ");
@@ -156,14 +155,14 @@ sealed partial class Island {
         var now=DateTime.UtcNow;var delta=(now-healthCheck).TotalSeconds;
         if(delta<1.0)return;
         var cur=NetCounters();
-        var net=cur.Count==0?"Нет активных адаптеров":lastNet.Count!=cur.Count||delta>8||cur.Rx<lastNet.Rx||cur.Tx<lastNet.Tx?"Снимаю первый замер…":$"↓ {(cur.Rx-lastNet.Rx)/delta/1024:F1} КиБ/с     ↑ {(cur.Tx-lastNet.Tx)/delta/1024:F1} КиБ/с";
+        var net=cur.Count==0?PulseLocale.T("Нет активных адаптеров"):lastNet.Count!=cur.Count||delta>8||cur.Rx<lastNet.Rx||cur.Tx<lastNet.Tx?PulseLocale.T("Снимаю первый замер…"):PulseLocale.Format("↓ {0:F1} КиБ/с     ↑ {1:F1} КиБ/с",(cur.Rx-lastNet.Rx)/delta/1024,(cur.Tx-lastNet.Tx)/delta/1024);
         healthCheck=now;lastNet=cur;
-        var space="Системный диск: нет данных";
+        var space=PulseLocale.T("Системный диск: нет данных");
         try{var disk=new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory)!);
-            if(disk.IsReady)space=$"{disk.Name}  свободно {disk.AvailableFreeSpace/1073741824.0:F1} из {disk.TotalSize/1073741824.0:F1} ГиБ";
+            if(disk.IsReady)space=PulseLocale.Format("{0}  свободно {1:F1} из {2:F1} ГиБ",disk.Name,disk.AvailableFreeSpace/1073741824.0,disk.TotalSize/1073741824.0);
         }catch{}
         var up=TimeSpan.FromMilliseconds(Environment.TickCount64);
-        healthFace.Text=$"{net}\n\n{space}\nWindows работает {up.Days} д {up.Hours} ч";
+        healthFace.Text=PulseLocale.Format("{0}\n\n{1}\nWindows работает {2} д {3} ч",net,space,up.Days,up.Hours);
     }
     void VerifyNewWidgets(){
         EnsureFocus();

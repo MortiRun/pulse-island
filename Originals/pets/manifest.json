@@ -1,0 +1,1288 @@
+[
+  {
+    "id": "p01",
+    "name": "Мокко",
+    "theme": "Дом и ферма",
+    "file": "sprites/p01.png",
+    "motif": "котёнок с кофейными полосками",
+    "motion": "Мурлычет, хвост покачивается",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        80
+      ],
+      "effect": [
+        141,
+        8
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork",
+    "poses": {
+      "Success": "poses/p01-Success.png",
+      "Sleep": "poses/p01-Sleep.png",
+      "Typing": "poses/p01-Typing.png",
+      "Music": "poses/p01-Music.png"
+    }
+  },
+  {
+    "id": "p02",
+    "name": "Пиксель",
+    "theme": "Дом и ферма",
+    "file": "sprites/p02.png",
+    "motif": "корги с крупными ушами",
+    "motion": "Чешет ушко и виляет хвостом",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        80
+      ],
+      "effect": [
+        136,
+        8
+      ]
+    },
+    "pose_count": 5,
+    "source": "original generated artwork",
+    "poses": {
+      "Sleep": "poses/p02-Sleep.png",
+      "Stretch": "poses/p02-Stretch.png",
+      "Wink": "poses/p02-Wink.png",
+      "Surprise": "poses/p02-Surprise.png"
+    }
+  },
+  {
+    "id": "p03",
+    "name": "Плюш",
+    "theme": "Дом и ферма",
+    "file": "sprites/p03.png",
+    "motif": "кролик с одним согнутым ухом",
+    "motion": "Прыгает и шевелит носиком",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        85
+      ],
+      "effect": [
+        147,
+        16
+      ]
+    },
+    "pose_count": 5,
+    "source": "original generated artwork",
+    "poses": {
+      "Sleep": "poses/p03-Sleep.png",
+      "Stretch": "poses/p03-Stretch.png",
+      "Wink": "poses/p03-Wink.png",
+      "Surprise": "poses/p03-Surprise.png"
+    }
+  },
+  {
+    "id": "p04",
+    "name": "Чип",
+    "theme": "Дом и ферма",
+    "file": "sprites/p04.png",
+    "motif": "хомяк с набитыми щёчками",
+    "motion": "Прячет семечко за щекой",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        80
+      ],
+      "effect": [
+        141,
+        8
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p05",
+    "name": "Трюфель",
+    "theme": "Дом и ферма",
+    "file": "sprites/p05.png",
+    "motif": "морская свинка с трёхцветным мехом",
+    "motion": "Топает лапками и пищит",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        88
+      ],
+      "effect": [
+        147,
+        22
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p06",
+    "name": "Веснушка",
+    "theme": "Дом и ферма",
+    "file": "sprites/p06.png",
+    "motif": "поросёнок с пятнышком и пятачком",
+    "motion": "Хрюкает и крутит хвостик",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        80
+      ],
+      "effect": [
+        137,
+        8
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p07",
+    "name": "Зефир",
+    "theme": "Дом и ферма",
+    "file": "sprites/p07.png",
+    "motif": "овечка с кудряшками",
+    "motion": "Подпружинивает на месте",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        80
+      ],
+      "effect": [
+        141,
+        8
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p08",
+    "name": "Пуговка",
+    "theme": "Дом и ферма",
+    "file": "sprites/p08.png",
+    "motif": "козлёнок с чёлкой и рожками",
+    "motion": "Бодается и встряхивает чёлкой",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        80
+      ],
+      "effect": [
+        142,
+        8
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p09",
+    "name": "Вафля",
+    "theme": "Дом и ферма",
+    "file": "sprites/p09.png",
+    "motif": "утёнок с пушистой чёлкой",
+    "motion": "Плывёт, хлопает крылышками",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        80
+      ],
+      "effect": [
+        128,
+        8
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p10",
+    "name": "Пятнышко",
+    "theme": "Дом и ферма",
+    "file": "sprites/p10.png",
+    "motif": "щенок с пятном на глазу",
+    "motion": "Приносит косточку",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        80
+      ],
+      "effect": [
+        145,
+        8
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p11",
+    "name": "Рыжик",
+    "theme": "Лес и саванна",
+    "file": "sprites/p11.png",
+    "motif": "лисёнок с белым хвостом",
+    "motion": "Пружинит и машет пушистым хвостом",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        81
+      ],
+      "effect": [
+        147,
+        9
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p12",
+    "name": "Орешек",
+    "theme": "Лес и саванна",
+    "file": "sprites/p12.png",
+    "motif": "белочка с гигантским хвостом",
+    "motion": "Хвост делает круг, грызёт орешек",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        81
+      ],
+      "effect": [
+        147,
+        8
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p13",
+    "name": "Шишка",
+    "theme": "Лес и саванна",
+    "file": "sprites/p13.png",
+    "motif": "ёжик с шипами и яблоком",
+    "motion": "Сворачивается клубочком",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        80
+      ],
+      "effect": [
+        146,
+        8
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p14",
+    "name": "Бамбук",
+    "theme": "Лес и саванна",
+    "file": "sprites/p14.png",
+    "motif": "панда с листом бамбука",
+    "motion": "Жуёт листочек и зевает",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        80
+      ],
+      "effect": [
+        137,
+        8
+      ]
+    },
+    "pose_count": 5,
+    "source": "original generated artwork",
+    "poses": {
+      "Sleep": "poses/p14-Sleep.png",
+      "Stretch": "poses/p14-Stretch.png",
+      "Wink": "poses/p14-Wink.png",
+      "Surprise": "poses/p14-Surprise.png"
+    }
+  },
+  {
+    "id": "p15",
+    "name": "Клевер",
+    "theme": "Лес и саванна",
+    "file": "sprites/p15.png",
+    "motif": "коала с круглой мордочкой",
+    "motion": "Сонно моргает, обнимает веточку",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        80
+      ],
+      "effect": [
+        146,
+        8
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p16",
+    "name": "Тигрик",
+    "theme": "Лес и саванна",
+    "file": "sprites/p16.png",
+    "motif": "тигр с выразительными полосами",
+    "motion": "Потягивается и рычит",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        80
+      ],
+      "effect": [
+        139,
+        8
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p17",
+    "name": "Солнышко",
+    "theme": "Лес и саванна",
+    "file": "sprites/p17.png",
+    "motif": "лев с лучистой гривой",
+    "motion": "Распушает гриву, гордо шагает",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        80
+      ],
+      "effect": [
+        139,
+        8
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p18",
+    "name": "Капучино",
+    "theme": "Лес и саванна",
+    "file": "sprites/p18.png",
+    "motif": "оленёнок с рожками и белыми пятнами",
+    "motion": "Двигает ушами и скачет",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        80
+      ],
+      "effect": [
+        126,
+        8
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p19",
+    "name": "Мармелад",
+    "theme": "Лес и саванна",
+    "file": "sprites/p19.png",
+    "motif": "енот в маске и с полосатым хвостом",
+    "motion": "Вращает хвостом и перебирает лапками",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        80
+      ],
+      "effect": [
+        143,
+        8
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p20",
+    "name": "Перчик",
+    "theme": "Лес и саванна",
+    "file": "sprites/p20.png",
+    "motif": "скунс с белой полосой и хвостом",
+    "motion": "Гордо распускает хвост",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        87
+      ],
+      "effect": [
+        147,
+        20
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p21",
+    "name": "Пузырёк",
+    "theme": "Море и река",
+    "file": "sprites/p21.png",
+    "motif": "аксолотль с внешними жабрами",
+    "motion": "Колышет жабрами и пускает пузыри",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        98
+      ],
+      "effect": [
+        147,
+        42
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p22",
+    "name": "Чернилька",
+    "theme": "Море и река",
+    "file": "sprites/p22.png",
+    "motif": "осьминог с разными загнутыми щупальцами",
+    "motion": "Пружинит и машет щупальцами",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        84
+      ],
+      "effect": [
+        147,
+        14
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p23",
+    "name": "Брызг",
+    "theme": "Море и река",
+    "file": "sprites/p23.png",
+    "motif": "дельфин с длинным носом",
+    "motion": "Кувыркается и разбрызгивает воду",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        84
+      ],
+      "effect": [
+        147,
+        14
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p24",
+    "name": "Плавник",
+    "theme": "Море и река",
+    "file": "sprites/p24.png",
+    "motif": "акула-малыш с треугольным плавником",
+    "motion": "Качает хвостом и улыбается",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        100
+      ],
+      "effect": [
+        147,
+        46
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p25",
+    "name": "Ракушка",
+    "theme": "Море и река",
+    "file": "sprites/p25.png",
+    "motif": "черепаха с узорным панцирем",
+    "motion": "Втягивает голову, выползает снова",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        100
+      ],
+      "effect": [
+        147,
+        47
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p26",
+    "name": "Коралл",
+    "theme": "Море и река",
+    "file": "sprites/p26.png",
+    "motif": "краб с большими клешнями",
+    "motion": "Стучит клешнями в такт",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        93
+      ],
+      "effect": [
+        147,
+        33
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p27",
+    "name": "Медузка",
+    "theme": "Море и река",
+    "file": "sprites/p27.png",
+    "motif": "медуза со светящимся куполом",
+    "motion": "Плавно плывёт, щупальца волнуются",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        80
+      ],
+      "effect": [
+        139,
+        8
+      ]
+    },
+    "pose_count": 5,
+    "source": "original generated artwork",
+    "poses": {
+      "Sleep": "poses/p27-Sleep.png",
+      "Stretch": "poses/p27-Stretch.png",
+      "Wink": "poses/p27-Wink.png",
+      "Surprise": "poses/p27-Surprise.png"
+    }
+  },
+  {
+    "id": "p28",
+    "name": "Фугу",
+    "theme": "Море и река",
+    "file": "sprites/p28.png",
+    "motif": "рыбка-шар с мягкими иголками",
+    "motion": "Надувается, сдувается",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        96
+      ],
+      "effect": [
+        147,
+        39
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p29",
+    "name": "Бобрик",
+    "theme": "Море и река",
+    "file": "sprites/p29.png",
+    "motif": "бобр с плоским хвостом и зубками",
+    "motion": "Хлопает хвостом, грызёт ветку",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        82
+      ],
+      "effect": [
+        147,
+        11
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p30",
+    "name": "Морской конёк",
+    "theme": "Море и река",
+    "file": "sprites/p30.png",
+    "motif": "конёк с завитком хвоста",
+    "motion": "Плывёт вертикально, завивает хвост",
+    "style": "chibi 3D",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        80
+      ],
+      "effect": [
+        123,
+        8
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p31",
+    "name": "Фунтик",
+    "theme": "Небо и микромир",
+    "file": "sprites/p31.png",
+    "motif": "совёнок с бровями и пятнистым пузом",
+    "motion": "Вертит головой и раскрывает крылья",
+    "style": "pixel art",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        80
+      ],
+      "effect": [
+        141,
+        8
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p32",
+    "name": "Свисток",
+    "theme": "Небо и микромир",
+    "file": "sprites/p32.png",
+    "motif": "попугайчик с ярким хохолком",
+    "motion": "Наклоняется и поёт",
+    "style": "pixel art",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        79
+      ],
+      "effect": [
+        140,
+        8
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p33",
+    "name": "Горошек",
+    "theme": "Небо и микромир",
+    "file": "sprites/p33.png",
+    "motif": "синица с синей шапочкой",
+    "motion": "Подпрыгивает, клюёт зёрнышки",
+    "style": "pixel art",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        91
+      ],
+      "effect": [
+        146,
+        29
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p34",
+    "name": "Снежок",
+    "theme": "Небо и микромир",
+    "file": "sprites/p34.png",
+    "motif": "пингвинчик с оранжевыми лапками",
+    "motion": "Скользит на животике",
+    "style": "pixel art",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        80
+      ],
+      "effect": [
+        137,
+        8
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p35",
+    "name": "Клякса",
+    "theme": "Небо и микромир",
+    "file": "sprites/p35.png",
+    "motif": "летучая мышка с перепончатыми крыльями",
+    "motion": "Взмахивает крыльями, вешается вниз головой",
+    "style": "pixel art",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        96
+      ],
+      "effect": [
+        147,
+        38
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p36",
+    "name": "Мёдик",
+    "theme": "Небо и микромир",
+    "file": "sprites/p36.png",
+    "motif": "пчёлка с полосатым брюшком",
+    "motion": "Парит и дрожит крылышками",
+    "style": "pixel art",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        89
+      ],
+      "effect": [
+        146,
+        24
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p37",
+    "name": "Бусинка",
+    "theme": "Небо и микромир",
+    "file": "sprites/p37.png",
+    "motif": "божья коровка с шестью точками",
+    "motion": "Раскрывает надкрылья",
+    "style": "pixel art",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        95
+      ],
+      "effect": [
+        147,
+        37
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p38",
+    "name": "Ириска",
+    "theme": "Небо и микромир",
+    "file": "sprites/p38.png",
+    "motif": "бабочка с двумя парами узорных крыльев",
+    "motion": "Танцует и взмахивает крыльями",
+    "style": "pixel art",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        98
+      ],
+      "effect": [
+        147,
+        43
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p39",
+    "name": "Листик",
+    "theme": "Небо и микромир",
+    "file": "sprites/p39.png",
+    "motif": "богомол с угловатыми лапками",
+    "motion": "Покачивается и складывает лапки",
+    "style": "pixel art",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        82
+      ],
+      "effect": [
+        147,
+        10
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p40",
+    "name": "Улиточка",
+    "theme": "Небо и микромир",
+    "file": "sprites/p40.png",
+    "motif": "улитка с радужной спиралью",
+    "motion": "Ползёт и прячет усики",
+    "style": "pixel art",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        98
+      ],
+      "effect": [
+        147,
+        43
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p41",
+    "name": "Дракоша",
+    "theme": "Мифы и древний мир",
+    "file": "sprites/p41.png",
+    "motif": "дракончик с перепончатыми крыльями",
+    "motion": "Летает и пускает безопасные искры",
+    "style": "pixel art",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        82
+      ],
+      "effect": [
+        147,
+        11
+      ]
+    },
+    "pose_count": 5,
+    "source": "original generated artwork",
+    "poses": {
+      "Sleep": "poses/p41-Sleep.png",
+      "Stretch": "poses/p41-Stretch.png",
+      "Wink": "poses/p41-Wink.png",
+      "Surprise": "poses/p41-Surprise.png"
+    }
+  },
+  {
+    "id": "p42",
+    "name": "Луна",
+    "theme": "Мифы и древний мир",
+    "file": "sprites/p42.png",
+    "motif": "единорог с сияющим рогом",
+    "motion": "Танцует, оставляет звёздочку",
+    "style": "pixel art",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        80
+      ],
+      "effect": [
+        142,
+        8
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p43",
+    "name": "Гриф",
+    "theme": "Мифы и древний мир",
+    "file": "sprites/p43.png",
+    "motif": "грифон с львиными лапами и орлиным клювом",
+    "motion": "Распускает перья, подпрыгивает",
+    "style": "pixel art",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        92
+      ],
+      "effect": [
+        147,
+        31
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p44",
+    "name": "Тира",
+    "theme": "Мифы и древний мир",
+    "file": "sprites/p44.png",
+    "motif": "динозаврик с большим носом и крошечными лапками",
+    "motion": "Топает и необычно зевает",
+    "style": "pixel art",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        82
+      ],
+      "effect": [
+        147,
+        10
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p45",
+    "name": "Стёпа",
+    "theme": "Мифы и древний мир",
+    "file": "sprites/p45.png",
+    "motif": "стегозавр с цветными пластинами",
+    "motion": "Качает хвостом и пластинами",
+    "style": "pixel art",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        92
+      ],
+      "effect": [
+        147,
+        30
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p46",
+    "name": "Мамонтёнок",
+    "theme": "Мифы и древний мир",
+    "file": "sprites/p46.png",
+    "motif": "мамонт с хоботом и маленькими бивнями",
+    "motion": "Поднимает хобот и хлопает ушами",
+    "style": "pixel art",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        89
+      ],
+      "effect": [
+        147,
+        25
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p47",
+    "name": "Искорка",
+    "theme": "Мифы и древний мир",
+    "file": "sprites/p47.png",
+    "motif": "волшебная лисица с тремя хвостами",
+    "motion": "Три хвоста расцветают веером",
+    "style": "pixel art",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        80
+      ],
+      "effect": [
+        146,
+        8
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p48",
+    "name": "Феня",
+    "theme": "Мифы и древний мир",
+    "file": "sprites/p48.png",
+    "motif": "феникс с золотым пламенным оперением",
+    "motion": "Расправляет огненный хвост и крылья",
+    "style": "pixel art",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        86
+      ],
+      "effect": [
+        147,
+        19
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p49",
+    "name": "Жужа",
+    "theme": "Мифы и древний мир",
+    "file": "sprites/p49.png",
+    "motif": "миникот-слизь с прозрачной каплей",
+    "motion": "Вытягивается, возвращается в форму",
+    "style": "pixel art",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        99
+      ],
+      "effect": [
+        147,
+        44
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  },
+  {
+    "id": "p50",
+    "name": "Иней",
+    "theme": "Мифы и древний мир",
+    "file": "sprites/p50.png",
+    "motif": "лохматый снежный зверёк с рогами",
+    "motion": "Трясётся от холода и машет лапками",
+    "style": "pixel art",
+    "anchors": {
+      "pivot": [
+        80,
+        151
+      ],
+      "center": [
+        80,
+        83
+      ],
+      "effect": [
+        147,
+        13
+      ]
+    },
+    "pose_count": 1,
+    "source": "original generated artwork"
+  }
+]

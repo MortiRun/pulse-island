@@ -32,7 +32,7 @@ sealed partial class Island {
         Closed+=(_,_)=>bubbleClock.Stop();
     }
     void CreateNoticeBubble(){
-        var w=new Window{Owner=this,Title="Pulse Island · Уведомление",Width=246,Height=57,WindowStyle=WindowStyle.None,
+        var w=new Window{Owner=this,Title=PulseLocale.T("Pulse Island · Уведомление"),Width=246,Height=57,WindowStyle=WindowStyle.None,
             AllowsTransparency=true,Background=Brushes.Transparent,ShowInTaskbar=false,ShowActivated=false,Topmost=true,
             ResizeMode=ResizeMode.NoResize,Focusable=false,IsHitTestVisible=false,UseLayoutRounding=true,SnapsToDevicePixels=true};
         w.SourceInitialized+=(_,_)=>{
@@ -90,7 +90,7 @@ sealed partial class Island {
         bubbleSource!.Text=CleanBubbleLine(source,88);
         if(string.IsNullOrWhiteSpace(bubbleSource.Text))bubbleSource.Text="Windows";
         var trimmed=CleanBubbleLine(title,120);
-        bubbleSubtitle!.Text=trimmed.Length==0?"Новое уведомление":trimmed;
+        bubbleSubtitle!.Text=trimmed.Length==0?PulseLocale.T("Новое уведомление"):trimmed;
         bubbleExtra!.Visibility=bubbleBurst>1?Visibility.Visible:Visibility.Collapsed;
         bubbleExtra.Text="+"+(bubbleBurst-1);
         PositionNoticeBubble(true);
@@ -111,6 +111,13 @@ sealed partial class Island {
         if(screen.Width<=0||screen.Height<=0)return;
         w.Width=Math.Clamp(ActualWidth,208,320);
         if(w.Width>screen.Width)w.Width=screen.Width;
+                if(IsSideDock(layout.Place)){
+            w.Width=Math.Min(246,screen.Width);
+            var inward=layout.Place=="Слева по центру"?Left+ActualWidth+7:Left-w.Width-7;
+            w.Left=Math.Clamp(inward,screen.Left,Math.Max(screen.Left,screen.Right-w.Width));
+            w.Top=Math.Clamp(Top+(ActualHeight-w.Height)/2,screen.Top,Math.Max(screen.Top,screen.Bottom-w.Height));
+            CropPanelGlass(w);return;
+        }
         var lower=Top+ActualHeight+7;
         var upper=Top-w.Height-7;
         bool bottom=layout.Place.StartsWith("Снизу",StringComparison.Ordinal);

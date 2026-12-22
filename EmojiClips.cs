@@ -4,7 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 
 sealed partial class Island {
-    sealed record EmojiClip(string Id,string Label) {public override string ToString()=>Label;}
+    sealed record EmojiClip(string Id,string Label) {public override string ToString()=>PulseLocale.T(Label);}
     static readonly EmojiClip[] Stock=[
         new("","Нет"), new("grin","😀 Улыбка"),new("wink","😉 Подмигивание"),
         new("party","🥳 Праздник"),new("rocket","🚀 Старт"),new("heart","💓 Сердце"),
@@ -74,7 +74,7 @@ sealed partial class Island {
             foreach(bool left in new[]{true,false}){
                 string current=(left,id) switch{(true,"music")=>layout.LeftMusic,(false,"music")=>layout.RightMusic,(true,"key")=>layout.LeftKey,(false,"key")=>layout.RightKey,(true,_)=>layout.LeftNotice,_=>layout.RightNotice};
                 var list=(id=="music"?new[]{new EmojiClip("auto-eq","▥ Эквалайзер"),new EmojiClip("auto-headphones","🎧 Наушники"),new EmojiClip("auto-speaker","🔊 Колонка")}:id=="key"?new[]{new EmojiClip("auto-keys","АБВ · Буквы")}:Array.Empty<EmojiClip>()).Concat(Stock).ToArray();var choice=new ComboBox{Width=156,MinHeight=26,Margin=new Thickness(0,0,5,3),ItemsSource=list,IsTextSearchEnabled=true,SelectedItem=list.FirstOrDefault(x=>x.Id==current)??Stock[0]};
-                System.Windows.Automation.AutomationProperties.SetName(choice,label+(left?" слева":" справа"));
+                System.Windows.Automation.AutomationProperties.SetName(choice,PulseLocale.T(label+(left?" слева":" справа")));
                 choice.SelectionChanged+=(_,_)=>{
                     if(choice.SelectedItem is not EmojiClip c)return;
                     layout=(left,id) switch {
@@ -90,7 +90,7 @@ sealed partial class Island {
         }
         var previewRow=new StackPanel{Orientation=Orientation.Horizontal};previewRow.Children.Add(preview);previewRow.Children.Add(previewLabel);area.Children.Add(previewRow);
         void Preview(EmojiClip c,bool left,string label){
-            clock.Stop();previewMode=c.Id.StartsWith("auto-",StringComparison.Ordinal)?c.Id:null;sample=FramesFor(c.Id);frame=0;preview.Source=previewMode!=null?LiveSketch(previewMode,.5,.1):sample?[0];previewLabel.Text=label+" · "+(left?"слева":"справа");
+            clock.Stop();previewMode=c.Id.StartsWith("auto-",StringComparison.Ordinal)?c.Id:null;sample=FramesFor(c.Id);frame=0;preview.Source=previewMode!=null?LiveSketch(previewMode,.5,.1):sample?[0];previewLabel.Text=PulseLocale.T(label)+" · "+PulseLocale.T(left?"слева":"справа");
             if((sample!=null||previewMode!=null)&&SystemParameters.ClientAreaAnimation)clock.Start();
         }
         if(layoutWindow is { } w) w.Closed+=(_,_)=>clock.Stop();

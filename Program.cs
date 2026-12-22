@@ -14,8 +14,17 @@ using Media = Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMan
 static class Program {
     [STAThread] public static void Main(string[] args) {
         if(PulseSignals.IsCallback(args)){Environment.ExitCode=PulseSignals.Callback(args);return;}
+#if COMPANIONQA
+        if(args.Length==3&&args[0]=="--qa-full-locale"){Island.RunFullLocaleQa(args[1],args[2]);return;}
+        if(args.Length==2&&args[0]=="--qa-settings-hub"){Island.RunSettingsHubQa(args[1]);return;}
+        if(args.Length==2&&args[0]=="--qa-codex-menu"){Island.RunCodexMenuQa(args[1]);return;}
+        if(args.Length==2&&args[0]=="--qa-collection"){try{Island.RunCollectionQa(args[1]);}catch(Exception e){Directory.CreateDirectory(args[1]);File.WriteAllText(Path.Combine(args[1],"failure.txt"),e.ToString());Environment.ExitCode=1;}return;} if(args.Length==2&&args[0]=="--qa-mascot"){Island.RunMascotQa(args[1]);return;}
+        if(args.Length==2&&args[0]=="--qa-nine-pets"){QaNinePets.Run(args[1]);return;}
+        if(args.Length==2&&args[0]=="--qa-local-pet"){QaLocalPet.Run(args[1]);return;}
+        if(args.Length==2&&args[0]=="--qa-private-sync"){Island.RunPrivateSyncQa(args[1]);return;}
+#endif
         using var single = new Mutex(true, @"Local\PulseIsland.Portable.01", out bool created);
-#if DEBUG
+#if STOREQA
         bool test = args.Contains("--self-test");
 #else
         bool test = false;
@@ -57,7 +66,7 @@ sealed partial class Island : Window {
     readonly TextBlock notice;
     Media? manager;
     GlobalSystemMediaTransportControlsSession? session;
-    bool open, reading, controlling, alarm, test, queryOk, cpuOk, ramOk;
+    bool open, reading, controlling, alarm, test, queryOk, cpuOk, ramOk; bool suppressAutomaticVerify=false;
     int ticks;
     int cpu, ram;
     ulong prevIdle, prevKernel, prevUser;
@@ -68,8 +77,8 @@ sealed partial class Island : Window {
     readonly ScaleTransform leftHeightScale=new(1,1), rightHeightScale=new(1,1);
     double lastHeaderHeight=-1;
     public Island(bool testing) {
-        test = testing;
-        Title = "Pulse Island";
+        test = testing; if(!test)PulseLocale.Configure(Path.Combine(StudioDir,"language.json"));
+        Title = "Pulse Island"; Language=System.Windows.Markup.XmlLanguage.GetLanguage(PulseLocale.Culture.Name);
         WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize;
         AllowsTransparency = true; Background = Brushes.Transparent;
         Topmost = true; ShowInTaskbar = false; ShowActivated = false;
@@ -88,7 +97,7 @@ sealed partial class Island : Window {
         header.ColumnDefinitions.Add(new(){Width=GridLength.Auto});header.ColumnDefinitions.Add(new());header.ColumnDefinitions.Add(new(){Width=GridLength.Auto});header.ColumnDefinitions.Add(new(){Width=GridLength.Auto});header.ColumnDefinitions.Add(new(){Width=GridLength.Auto});
         Place(header,badge,0);Place(header,identity,1);Place(header,stamp,2);Place(header,avatarButton,3);Place(header,arrow,4);avatarButton.Margin=new Thickness(0); avatarButton.VerticalAlignment=VerticalAlignment.Center;
         header.MouseLeftButtonUp += (_,_)=>{if(DateTime.UtcNow<skipHeaderUntil)return; Expand(!open);arrow.Text=open?"⌃":"⌄";};
-        header.ToolTip="Нажми, чтобы раскрыть или свернуть";col.Children.Add(header);
+        header.ToolTip=PulseLocale.T("Нажми, чтобы раскрыть или свернуть");col.Children.Add(header);
         detail=new Border{Padding=new Thickness(16,3,16,11),Opacity=0,Visibility=Visibility.Collapsed};
         var items=new StackPanel();
         var mediaRow=new Grid{Height=49};
@@ -103,9 +112,9 @@ sealed partial class Island : Window {
         artist=Txt("Включи трек в браузере",11,dim);artist.TextTrimming=TextTrimming.CharacterEllipsis;artist.Margin=new Thickness(0,3,0,0);
         labels.Children.Add(title);labels.Children.Add(artist);Place(mediaRow,labels,1);
         var controls=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center};
-        prev=Btn("|◀",()=>_ = Control("prev"));prev.ToolTip="Предыдущий трек";
-        play=Btn("▶",()=>_ = Control("play"));play.ToolTip="Играть / пауза";
-        next=Btn("▶|",()=>_ = Control("next"));next.ToolTip="Следующий трек";
+        prev=Btn("|◀",()=>_ = Control("prev"));prev.ToolTip=PulseLocale.T("Предыдущий трек");
+        play=Btn("▶",()=>_ = Control("play"));play.ToolTip=PulseLocale.T("Играть / пауза");
+        next=Btn("▶|",()=>_ = Control("next"));next.ToolTip=PulseLocale.T("Следующий трек");
         controls.Children.Add(prev);controls.Children.Add(play);controls.Children.Add(next);Place(mediaRow,controls,2);
         items.Children.Add(mediaRow);items.Children.Add(Hairline());
         var timerRow=new Grid{Height=34};
@@ -113,9 +122,9 @@ sealed partial class Island : Window {
         Place(timerRow,Txt("Таймер",11,dim),0);
         timerText=Txt("05:00",21,text);timerText.FontFamily=new FontFamily("Consolas");Place(timerRow,timerText,1);
         var timerActions=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center};
-        foreach(var m in new[]{1,5,15}){var b=Btn(m+"м",()=>{watch.Set(m);alarm=false;PaintTimer();});b.ToolTip=$"Установить: {m} мин.";timerActions.Children.Add(b);}
+        foreach(var m in new[]{1,5,15}){var b=Btn(PulseLocale.Format("{0}м",m),()=>{watch.Set(m);alarm=false;PaintTimer();});b.ToolTip=PulseLocale.Format("Установить: {0} мин.",m);timerActions.Children.Add(b);}
         toggle=Btn("Старт",()=>{watch.Toggle();alarm=false;PaintTimer();});toggle.MinWidth=49;timerActions.Children.Add(toggle);
-        var reset=Btn("↺",()=>{watch.Reset();alarm=false;PaintTimer();});reset.ToolTip="Сбросить таймер";timerActions.Children.Add(reset);
+        var reset=Btn("↺",()=>{watch.Reset();alarm=false;PaintTimer();});reset.ToolTip=PulseLocale.T("Сбросить таймер");timerActions.Children.Add(reset);
         Place(timerRow,timerActions,2);items.Children.Add(timerRow);
         items.Children.Add(Hairline());
         var telemetry=new Grid{Height=27};
@@ -123,7 +132,7 @@ sealed partial class Island : Window {
         telemetry.ColumnDefinitions.Add(new(){Width=GridLength.Auto});
         cpuText=Txt("CPU  —",11,dim);ramText=Txt("RAM  —",11,dim);
         cpuText.FontFamily=ramText.FontFamily=new FontFamily("Consolas");
-        spark=new Spark{Height=15,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(11,0,15,0),ToolTip="История реальных замеров CPU"};
+        spark=new Spark{Height=15,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(11,0,15,0),ToolTip=PulseLocale.T("История реальных замеров CPU")};
         Place(telemetry,cpuText,0);Place(telemetry,spark,1);Place(telemetry,ramText,2);items.Children.Add(telemetry);
         notice=Txt("",10,mint);notice.TextTrimming=TextTrimming.CharacterEllipsis;items.Children.Add(notice);
         detail.Child=items;col.Children.Add(detail);shell.Child=col;Content=shell;
@@ -131,15 +140,15 @@ sealed partial class Island : Window {
         var menu = new ContextMenu();
         var fold = new MenuItem{Header="Развернуть / свернуть"}; fold.Click+=(_,_)=>Expand(!open);
         var close = new MenuItem{Header="Закрыть Pulse Island"}; close.Click+=(_,_)=>Close();
-        menu.Items.Add(fold);menu.Items.Add(close); ContextMenu=menu; SetupExtras(menu,badge); SetupStudio(menu,items,mediaRow,timerRow,telemetry,header); SetupLayout(menu,header); SetupReactionEvents(); SetupKeyboardReactions(menu); SetupDotFace(menu); SetupCodexFollow(menu); SetupPulseMenus(menu); shell.MouseEnter+=(_,_)=>FlashBorder();
-        SetupCompactMetrics(header,menu); SetupAutoHide(menu); SetupNoticeBubble(menu); PreviewKeyDown+=(_,e)=>{if(e.Key==Key.Escape && open){Expand(false);e.Handled=true;}};
+        menu.Items.Add(fold);menu.Items.Add(close); ContextMenu=menu; SetupExtras(menu,badge); SetupStudio(menu,items,mediaRow,timerRow,telemetry,header); SetupLayout(menu,header); SetupReactionEvents(); SetupKeyboardReactions(menu); SetupDotFace(menu); SetupCodexFollow(menu); SetupBuiltinFollow(menu); SetupPulseMascot(menu); SetupCollection(menu); SetupPulseMenus(menu); shell.MouseEnter+=(_,_)=>FlashBorder();
+        SetupCompactMetrics(header,menu); PaintMorph(); SetupAutoHide(menu); SetupNoticeBubble(menu); SetupCountdownSounds(menu); SetupSettingsHub(menu,fold,close); PreviewKeyDown+=(_,e)=>{if(e.Key==Key.Escape && open){Expand(false);e.Handled=true;}};
         SizeChanged+=(_,_)=>Position();
         bool initialized=false;
         Loaded+=async (_,_)=>{
             if(initialized)return;initialized=true;
             Position(); Sample(); PaintTimer(); PaintMedia(); metronome.Start();
             await RefreshMedia();
-            if(test) await Verify();
+            if(test&&!suppressAutomaticVerify) await Verify();
         };
         Closed+=(_,_)=>{metronome.Stop();petClock.Stop();signals.Dispose();peak.Dispose();StopMorph();};
         metronome.Tick+=(_,_)=>{
@@ -148,14 +157,14 @@ sealed partial class Island : Window {
         };
     }
     static SolidColorBrush B(string s) { var v=(SolidColorBrush)new BrushConverter().ConvertFromString(s)!;v.Freeze();return v;}
-    static TextBlock Txt(string s,double n,Brush b)=>new(){Text=s,FontSize=n,Foreground=b,VerticalAlignment=VerticalAlignment.Center,FontFamily=new FontFamily("Segoe UI")};
+    static TextBlock Txt(string s,double n,Brush b)=>new(){Text=PulseLocale.T(s),FontSize=n,Foreground=b,VerticalAlignment=VerticalAlignment.Center,FontFamily=new FontFamily("Segoe UI")};
     TextBlock SectionLabel(string s) { var a=Txt(s,10,mint); a.FontWeight=FontWeights.SemiBold; return a; }
     Border Card(UIElement u)=>new(){Background=B("#1C2639"),BorderBrush=line,BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(12),Padding=new Thickness(9,7,8,7),Child=u};
     static void Place(Grid g,UIElement v,int x){Grid.SetColumn(v,x);g.Children.Add(v);}
     static StackPanel Meter(UIElement a,UIElement b){var p=new StackPanel();p.Children.Add(a);p.Children.Add(b);return p;}
     ProgressBar Bar()=>new(){Minimum=0,Maximum=100,Height=4,Foreground=mint,Background=muted,Margin=new Thickness(0,3,0,0)};
     Button Btn(string s,Action action){
-        var b=new Button{Content=s,MinWidth=29,MinHeight=28,Padding=new Thickness(6,1,6,1),Margin=new Thickness(0,0,4,0)};
+        var b=new Button{Content=PulseLocale.T(s),MinWidth=29,MinHeight=28,Padding=new Thickness(6,1,6,1),Margin=new Thickness(0,0,4,0)};
         b.SetResourceReference(StyleProperty,"Pulse.CapsuleButton");
         b.Click+=(_,_)=>action();
         return b;
@@ -186,7 +195,7 @@ sealed partial class Island : Window {
         banner.Child=null;
         overlay.Children.Add(icon);overlay.Children.Add(petImage);banner.Child=overlay;
         banner.Width=46;banner.Height=48;banner.ClipToBounds=false;banner.Cursor=Cursors.Hand;
-        banner.ToolTip="BYTE · нажми, чтобы он помахал";
+        banner.ToolTip=PulseLocale.T("BYTE · нажми, чтобы он помахал");
         petImage.RenderTransformOrigin=new Point(.5,.94); petImage.RenderTransform=nodScale;
         banner.MouseLeftButtonUp+=(_,e)=>{if(layout.LeftMode!="Питомец BYTE"||petAtlas==null)return; e.Handled=true;PlayByte(3);};
         try{
@@ -223,7 +232,7 @@ sealed partial class Island : Window {
         toastItem.Click+=async (_,_)=>{
             if(feed.Enabled){feed.Disable();DismissNoticeBubble();notices.Clear();MarkRead();lastSource="";notice.Text="";}
             else await feed.Enable();
-            RefreshAlertMenu(); notice.Text=feed.Status; if(!open)Expand(true);
+            RefreshAlertMenu(); notice.Text=PulseLocale.T(feed.Status); if(!open)Expand(true);
         };
         menu.Items.Add(toastItem);
         var titles=new MenuItem{Header="Показывать заголовки уведомлений",IsCheckable=true,IsChecked=false};
@@ -238,7 +247,7 @@ sealed partial class Island : Window {
         links.Items.Add(Shortcut("ChatGPT","ChatGPT"));
         links.Items.Add(Shortcut("Codex · нативное приложение","Codex"));
         if(avatarDisk!=null)links.Items.Add(Shortcut("Dot · в ChatGPT","Dot"));
-        if(petAtlas!=null)SetupByteMoves(menu,banner);
+        SetupByteMoves(menu,banner);
         menu.Opened+=(_,_)=>RefreshAlertMenu();
         ApplyTheme();DrawPet();
         petClock.Tick+=(_,_)=>DrawPet();petClock.Start();
@@ -252,13 +261,13 @@ sealed partial class Island : Window {
             var b=BitmapFrame.Create(s,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad);
             if(b.PixelWidth is >0 and <=512 && b.PixelHeight is >0 and <=512){b.Freeze();avatarDisk=b;avatarButton.Source=b;}
         }catch{}
-        avatarButton.ToolTip="Dot · открыть приложение ChatGPT";
+        avatarButton.ToolTip=PulseLocale.T("Dot · открыть приложение ChatGPT");
         
     }
     void OpenWorkspace(string destination){
-        if(NativeWorkspace.Launch()==0){notice.Text="Приложение ChatGPT недоступно. Браузер не открываю.";if(!open)Expand(true);return;}
+        if(NativeWorkspace.Launch()==0){notice.Text=PulseLocale.T("Приложение ChatGPT недоступно. Браузер не открываю.");if(!open)Expand(true);return;}
         if(destination is "Dot" or "Codex"){
-            notice.Text=destination=="Dot"?"Значок находится в приложении ChatGPT":"Codex открывается в приложении ChatGPT";
+            notice.Text=PulseLocale.T(destination=="Dot"?"Значок находится в приложении ChatGPT":"Codex открывается в приложении ChatGPT");
         }
     }
     MenuItem Shortcut(string label,string destination){
@@ -322,7 +331,7 @@ sealed partial class Island : Window {
         var sharedBeat=playingNow?NodAmount(elapsed):0;var nod=layout.React&&!waving&&(!realPet||layout.LeftMusic!="")?sharedBeat:0;
         petClock.Interval=TimeSpan.FromMilliseconds(playingNow||nod>0||waving||stockBusy?22:60);
         var (row,col)=ByteFrame(now,animate,realPet,playingNow);
-        DrawAdaptive(sample,playingNow,now); PaintProfileMusic(sharedBeat,playingNow); if(playingNow)danceFrames++;
+        DrawAdaptive(sample,playingNow,now); PaintProfileMusic(sharedBeat,playingNow); PaintPulseMascot(now,playingNow,sharedBeat); PaintCollection(now,playingNow,sharedBeat); if(playingNow)danceFrames++;
         if(realPet&&petAtlas!=null&&row>=petAtlas.PixelHeight/208){row=0;col=0;} int key=row*8+col;
         if(realPet&&petAtlas!=null&&lastFrameKey!=key){
             if(!frames.TryGetValue(key,out var f)){
@@ -333,7 +342,7 @@ sealed partial class Island : Window {
         if(nod>0){nodFrames++;maxNod=Math.Max(maxNod,nod);}
         maxNodStep=Math.Max(maxNodStep,Math.Abs(nod-previousNod));previousNod=nod;
         // A single seated pose: compress gently toward the paws, then settle.
-        double target=1-(realPet?.14:.094)*nod;
+        double target=collectionLeft?1:1-(realPet?.14:.094)*nod;
         double diff=target-nodScale.ScaleY; if(Math.Abs(diff)>.001||target==1&&diff!=0)nodScale.ScaleY+=Math.Clamp(diff,-.021,.021);
     }
 
@@ -346,21 +355,25 @@ sealed partial class Island : Window {
         toastHistory.Items.Clear();
         toastHistory.IsEnabled=notices.Count>0;
         toastHistory.Header=notices.Count>0?$"События · {notices.Count}":"События · нет новых";
-        foreach(var s in notices.Reverse())toastHistory.Items.Add(new MenuItem{Header=s,IsEnabled=false});
+        foreach(var s in notices.Reverse())toastHistory.Items.Add(new MenuItem{Header=s,IsEnabled=false,Tag="raw-notice"});
     }
-    void ShowNotice(string source,string detail,string? app=null){
+    void ShowNotice(string source,string detail,string? app=null)=>RecordNotice(source,detail,app,false);
+    void ShowOwnedNotice(string source,string detail)=>RecordNotice(source,detail,null,false,true);
+    void RecordNotice(string source,string detail,string? app,bool countdown,bool appOwned=false){ownedReactionBadge=null;
         RevealForNotice();
-        if(notices.Count>=8)notices.Dequeue();
+        if(notices.Count>=8){var removed=notices.Dequeue();ownedNoticeOrigins.Remove(removed);}
         if(string.IsNullOrWhiteSpace(source))source="Windows";
+        var origin=(Source:source,Detail:detail,Countdown:countdown);if(appOwned){source=PulseLocale.T(source);detail=PulseLocale.T(detail);}
         var s=string.IsNullOrWhiteSpace(detail)?source:source+" · "+detail;
+        if(ownedNoticeOrigins.Count>8)ownedNoticeOrigins.Clear();if(appOwned)ownedNoticeOrigins[s]=origin;lastOwnedNotice=appOwned?s:null;
         unread=Math.Min(999,unread+1); StartStock("notice"); notices.Enqueue(s);lastSource=source;lastWindowsSender=NativeWorkspace.PackagedSender(app);noticeUntil=DateTime.UtcNow.AddSeconds(7);signalCount++; ReactBadge(source=="Dot");badgeLabel=source=="Dot"?"● Dot":source.Length>12?source[..12]:source;ReactLeft(source=="Dot"?"dot-done":"notification");
-        notice.Text=s;RefreshAlertMenu();PaintTimer(); PresentNoticeBubble(source,feed.ShowTitle?detail:"");
-        PlayByte(source=="Codex"?8:source=="Фокус"?4:3); DotEventMotion(source=="Codex"?"codex":source=="Фокус"?"timer":"notice");
+        notice.Text=s;RefreshAlertMenu();PaintTimer(); PresentNoticeBubble(source,countdown||feed.ShowTitle?detail:"");
+        PlayByte(source=="Codex"?8:countdown?4:3); DotEventMotion(source=="Codex"?"codex":countdown?"timer":"notice");
     }
     async Task PollToasts(){
         bool was=feed.Enabled;
         foreach(var hit in await feed.Poll())ShowNotice(hit.source,hit.title,hit.app);
-        if(was&&!feed.Enabled){DismissNoticeBubble();notices.Clear();MarkRead();lastSource="";notice.Text=feed.Status;RefreshAlertMenu();}
+        if(was&&!feed.Enabled){DismissNoticeBubble();notices.Clear();MarkRead();lastSource="";notice.Text=PulseLocale.T(feed.Status);RefreshAlertMenu();}
     }
     async Task<string> VerifyPetAudio(){
         if(avatarDisk!=null)NeedAvatarTest();
@@ -488,20 +501,21 @@ sealed partial class Island : Window {
         if(Math.Abs(goal-aperture)<.0025&&Math.Abs(speed)<.065)FinishMorph();
     }
     void PaintMorph(){
-        Width=layout.Compact+(Math.Max(layout.Wide,layout.Compact+32)-layout.Compact)*aperture;Height=layout.CompactHeight+(ExpandedHeight-layout.CompactHeight)*aperture;
+        double cw=IsSideDock(layout.Place)?layout.SideWidth:layout.Compact,ch=IsSideDock(layout.Place)?layout.SideHeight:layout.CompactHeight; bool side=IsSideDock(layout.Place);double ew=side?layout.SidePanelWidth:Math.Max(layout.Wide,layout.Compact+32),eh=side?432:ExpandedHeight;Width=cw+(ew-cw)*aperture;Height=ch+(eh-ch)*aperture; PaintSideHeader();PaintPortraitRows(side);
         PaintCapsuleHeader(); AdjustBackdropCrop(); FitDockColumns();
-        shell.CornerRadius=new CornerRadius(Math.Min(21-aperture,Height/2));
+        shell.CornerRadius=new CornerRadius(Math.Min(21-aperture,Math.Min(Width,Height)/2));
         var t=Math.Clamp((aperture-.46)/.48,0,1);
         detail.Opacity=t*t*(3-2*t);
     }
 
     void PaintTimer(){
-        if(watch.Running && watch.Remaining==TimeSpan.Zero){watch.Pause();alarm=true;
-            if(!test) System.Media.SystemSounds.Asterisk.Play();
-            notice.Text="Время вышло";ReactBadge(false);badgeLabel="Таймер";ReactLeft("timer");DotEventMotion("timer"); }
-        timerText.Text=watch.Display;toggle.Content=watch.Running?"Пауза":"Старт";
-        if(!alarm && notice.Text=="Время вышло")notice.Text="";
-        identity.Text=alarm?"Время вышло":!open && playing && !string.IsNullOrWhiteSpace(track)?track:"Pulse"; stamp.Text=DateTime.UtcNow<badgeUntil?badgeLabel:watch.Running?watch.Display:DateTime.UtcNow<keyLabelUntil?"⌨ Клавиши":DateTime.UtcNow<noticeUntil?"· "+(lastSource.Length>13?lastSource[..13]:lastSource):open?"":playing?"♫":cpuOk?"CPU "+cpu+"%":"—"; PaintCompactMetrics();
+        if(watch.Running && watch.Remaining==TimeSpan.Zero){
+            watch.Pause();alarm=true;
+            EndCountdown("Таймер","Время вышло");
+        }
+        timerText.Text=watch.Display;toggle.Content=PulseLocale.T(watch.Running?"Пауза":"Старт");
+        if(!alarm && unread==0 && notice.Text==PulseLocale.T("Таймер")+" · "+PulseLocale.T("Время вышло"))notice.Text="";
+        identity.Text=alarm&&unread>0?PulseLocale.T("Время вышло"):!open && playing && !string.IsNullOrWhiteSpace(track)?track:"Pulse"; stamp.Text=DateTime.UtcNow<badgeUntil?badgeLabel:watch.Running?watch.Display:DateTime.UtcNow<keyLabelUntil?PulseLocale.T("⌨ Клавиши"):DateTime.UtcNow<noticeUntil?"· "+(lastSource.Length>13?lastSource[..13]:lastSource):open?"":playing?"♫":cpuOk?"CPU "+cpu+"%":"—"; PaintCompactMetrics();
     }
     async Task RefreshMedia(){
         if(reading) return; reading=true;
@@ -539,8 +553,8 @@ sealed partial class Island : Window {
     }
 
     void PaintMedia(){
-        title.Text=!queryOk?"Музыка недоступна":string.IsNullOrWhiteSpace(track)?session==null?"Нет активного плеера":"Без названия":track;
-        artist.Text=!queryOk?"Не удалось прочитать медиасессию":session==null?"Открой музыку в браузере":by;
+        title.Text=!queryOk?PulseLocale.T("Музыка недоступна"):string.IsNullOrWhiteSpace(track)?PulseLocale.T(session==null?"Нет активного плеера":"Без названия"):track;
+        artist.Text=!queryOk?PulseLocale.T("Не удалось прочитать медиасессию"):session==null?PulseLocale.T("Открой музыку в браузере"):by;
         title.ToolTip=title.Text; artist.ToolTip=artist.Text;
         play.Content=playing?"Ⅱ":"▶";
         var c=session?.GetPlaybackInfo()?.Controls;
@@ -558,9 +572,9 @@ sealed partial class Island : Window {
                 "next"=>await s.TrySkipNextAsync(),
                 _=>controls.IsPlayPauseToggleEnabled?await s.TryTogglePlayPauseAsync():playing?await s.TryPauseAsync():await s.TryPlayAsync()
             };
-            if(!ok&&!alarm)notice.Text="Плеер не принял команду";
+            if(!ok&&!alarm)notice.Text=PulseLocale.T("Плеер не принял команду");
             if(ok&&!alarm)notice.Text="";
-        }catch{if(!alarm)notice.Text="Плеер не принял команду";}
+        }catch{if(!alarm)notice.Text=PulseLocale.T("Плеер не принял команду");}
         finally{controlling=false;await RefreshMedia();}
     }
     [StructLayout(LayoutKind.Sequential)] struct Ft { public uint lo, hi; public ulong V=>((ulong)hi<<32)|lo; }
@@ -628,7 +642,7 @@ sealed partial class Island : Window {
         var dir=AppContext.BaseDirectory;
         try {
             void Need(bool ok,string msg){if(!ok)throw new InvalidOperationException(msg);}
-            await Task.Delay(320); VerifyCompanionChoice();
+            await Task.Delay(320); if(Environment.GetEnvironmentVariable("PULSE_CUSTOM_ALARM_ONLY")=="1"){await VerifyCustomAlarm();File.WriteAllText(Path.Combine(dir,"self-test.txt"),"PASS custom alarm");Application.Current.Shutdown(0);return;} if(Environment.GetEnvironmentVariable("PULSE_COUNTDOWN_ONLY")=="1"){await VerifyCountdownDelivery();File.WriteAllText(Path.Combine(dir,"self-test.txt"),"PASS countdown delivery");Application.Current.Shutdown(0);return;} VerifyCompanionChoice();
             Need(ActualWidth>=223&&ActualWidth<=225,"compact width");
             Expand(true);
             await Task.Delay(570);
@@ -646,14 +660,38 @@ sealed partial class Island : Window {
             Snap(Path.Combine(dir,"Pulse-Island-light.png"));
             prefs=new("Тёмная",82,true);look=look with{Alpha=82};ApplyTheme();
             var aud=await VerifyPetAudio(); VerifyLayout(); Need(VerifyNodCurve(),"nod envelope continuity"); if(SystemParameters.ClientAreaAnimation&&accents>0&&nodFrames>=4)Need(maxNod>0&&nodScale.ScaleX==1,"sound nod leaves horizontal scale intact"); var signaled=await VerifySignals();Need(signaled.StartsWith("codex+dot"),signaled);Need(badgeLabel=="● Dot" && badgeUntil>DateTime.UtcNow.AddSeconds(5),"live Dot signal is visibly labelled"); if(SystemParameters.ClientAreaAnimation&&layout.React){ReactBadge();Need(rightHolder?.RenderTransform is TransformGroup bg&&bg.Children[0] is ScaleTransform bounce&&bounce.HasAnimatedProperties&&rightHolder.BorderThickness.Left==1&&badgeLabel=="✦","Dot/emoji click must attach a real animation and show its highlight");}
-            await VerifyReactive(); await VerifyStock(); VerifyAdaptive(); VerifyProfileMusic(); AudioPeakGate.Verify(); await VerifyKeys(); await VerifyLegacyBridge(); VerifyStudio(); VerifyNewWidgets();
+            await VerifyReactive(); await VerifyStock(); VerifyAdaptive(); VerifyProfileMusic(); AudioPeakGate.Verify(); await VerifyKeys(); await VerifyLegacyBridge(); VerifyStudio(); VerifyNewWidgets(); VerifyCalculatorPanel();
             var savedCompanionLayout=layout;
             if(petAtlas!=null){layout=layout with{LeftMode="Питомец BYTE"};ApplyBadges();VerifyByteMoves();}
             layout=savedCompanionLayout;ApplyBadges();
             var dotVerified=await VerifyDotFace(); VerifyTransparency(); VerifyPanelTheme(); VerifyPinnedFilesGlass(); VerifyEmojiPicker(); VerifyWidgetDock(); await Task.Delay(500); Snap(Path.Combine(dir,"Pulse-Island-preview.png")); var result=await VerifyPlayback();
-            await VerifyCompactMetrics(); await VerifyCapsuleHeight(); await VerifyNoticeBubble(); VerifyNotificationSource(); VerifyCapsuleClock(); VerifyAutoHideSwitch(); Expand(false);await Task.Delay(105); Expand(true);await Task.Delay(95); Expand(false);for(var deadline=DateTime.UtcNow.AddSeconds(3); moving&&DateTime.UtcNow<deadline;)await Task.Delay(35); Need(!detail.IsVisible&&ActualWidth<=225&&!moving,"collapsed after rapid reversal");Snap(Path.Combine(dir,"Pulse-Island-capsule.png"));
-            File.WriteAllText(Path.Combine(dir,"self-test.txt"),$"PASS expand/collapse timer-start/pause/reset real-CPU/RAM Windows media API widget visibility, compact and open wallpaper, opacity, stopwatch, focus, file safety, clocks, emoji customisation, placement, measured alpha, real coded chat reaction and music response on both icons\nCPU={cpu} RAM={ram} activeMedia={session!=null} playbackTest={result} bidirectionalUI={signaled} audio={aud} meterAvailable={peak.Available} peakObserved={maxRealPeak:F3} byteFramesVerified={bytePreviewChecks} keyRegistration={keyInputRegistered} keyVisualChecks={keyVisualCount} dotMotionsVerified={dotVerified} panelThemeChecks=36 widgetWindowGlassChecks=108 pinnedFilesGlass=pass builtInEmojiPicker=pass autoHideAndNotificationWake=pass companionOptIn=pass companionHost={companionHost} localDot={avatarDisk!=null} localByte={petAtlas!=null} widgetDockLegibility=8 dockSharedTransparency=pass uniformCapsuleButtons=pass compactTelemetryAndUnread=pass stockClipsVerified=12 adaptiveModesVerified=4 profilesMusic=pass synchronizedCharactersNoBars=pass frozenEndpointFilter=pass toastIdentity={feed.PackageIdentity} motionFrames={frameCount} meanMs={(frameCount==0?0:totalGap*1000/frameCount):F1} maxMs={maxGap*1000:F1}\n");
+            await VerifyCompactMetrics(); await VerifyCountdownDelivery(); await VerifyCustomAlarm(); await VerifyCapsuleHeight(); await VerifyNoticeBubble(); VerifyNotificationSource(); VerifyCapsuleClock(); VerifyAutoHideSwitch(); Expand(false);await Task.Delay(105); Expand(true);await Task.Delay(95); Expand(false);for(var deadline=DateTime.UtcNow.AddSeconds(3); moving&&DateTime.UtcNow<deadline;)await Task.Delay(35); Need(!detail.IsVisible&&ActualWidth<=225&&!moving,"collapsed after rapid reversal");Snap(Path.Combine(dir,"Pulse-Island-capsule.png"));
+            File.WriteAllText(Path.Combine(dir,"self-test.txt"),$"PASS expand/collapse countdown-delivery timer-start/pause/reset real-CPU/RAM Windows media API widget visibility, compact and open wallpaper, opacity, stopwatch, focus, file safety, clocks, emoji customisation, placement, measured alpha, real coded chat reaction and music response on both icons\nCPU={cpu} RAM={ram} activeMedia={session!=null} playbackTest={result} bidirectionalUI={signaled} audio={aud} meterAvailable={peak.Available} peakObserved={maxRealPeak:F3} byteFramesVerified={bytePreviewChecks} keyRegistration={keyInputRegistered} keyVisualChecks={keyVisualCount} dotMotionsVerified={dotVerified} panelThemeChecks=48 widgetWindowGlassChecks=144 pinnedFilesGlass=pass builtInEmojiPicker=pass autoHideAndNotificationWake=pass companionOptIn=pass companionHost={companionHost} localDot={avatarDisk!=null} localByte={petAtlas!=null} widgetDockLegibility=8 dockSharedTransparency=pass uniformCapsuleButtons=pass compactTelemetryAndUnread=pass stockClipsVerified=12 adaptiveModesVerified=4 profilesMusic=pass synchronizedCharactersNoBars=pass frozenEndpointFilter=pass toastIdentity={feed.PackageIdentity} motionFrames={frameCount} meanMs={(frameCount==0?0:totalGap*1000/frameCount):F1} maxMs={maxGap*1000:F1}\n");
             Application.Current.Shutdown(0);
         }catch(Exception ex){File.WriteAllText(Path.Combine(dir,"self-test.txt"),ex.ToString());Application.Current.Shutdown(1);}
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

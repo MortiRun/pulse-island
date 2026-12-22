@@ -20,10 +20,10 @@ sealed partial class Island {
         capsuleClock.FontFamily=new FontFamily("Consolas");
         capsuleClock.FontWeight=FontWeights.SemiBold;
         capsuleClock.Margin=new Thickness(1,0,2,0);
-        capsuleClock.ToolTip="Местное время Windows";
+        capsuleClock.ToolTip=PulseLocale.T("Местное время Windows");
         capsuleClock.Effect=identity.Effect;
         capsuleClock.IsHitTestVisible=false; // Clicking time still expands the island.
-        System.Windows.Automation.AutomationProperties.SetName(capsuleClock,"Местное время");
+        System.Windows.Automation.AutomationProperties.SetName(capsuleClock,PulseLocale.T("Местное время"));
         Place(titleRow,capsuleClock,1);
         compactCentre.Children.Add(titleRow);
         var clockSetting=new MenuItem{Header="Часы в капсуле",IsCheckable=true,IsChecked=layout.CapsuleClock};
@@ -32,7 +32,7 @@ sealed partial class Island {
         compactStats=Txt("CPU —   RAM —",10,dim);
         compactStats.Margin=new Thickness(8,2,1,0);compactStats.FontFamily=new FontFamily("Consolas");
         compactStats.TextTrimming=TextTrimming.CharacterEllipsis;
-        compactStats.ToolTip="Загрузка процессора и доля занятой оперативной памяти";
+        compactStats.ToolTip=PulseLocale.T("Загрузка процессора и доля занятой оперативной памяти");
         compactCentre.Children.Add(compactStats);Place(header,compactCentre,1);
 
         compactArrow=header.Children.OfType<TextBlock>().FirstOrDefault(x=>Grid.GetColumn(x)==4);
@@ -60,27 +60,36 @@ sealed partial class Island {
     void MarkRead(){unread=0;lastWindowsSender=null;DismissNoticeBubble();PaintCompactMetrics();}
     void PaintCompactMetrics(){
         if(compactStats==null||unreadBell==null)return;
+        var (countdown,countdownSecond)=open?(null,null):CompactCountdownText();
+        var narrowCountdown=countdown!=null&&(sideHeaderActive||layout.Compact<278);
         if(capsuleClock!=null){
-            bool show=layout.CapsuleClock&&!open;
+            bool show=layout.CapsuleClock&&!open&&!narrowCountdown;
             capsuleClock.Visibility=show?Visibility.Visible:Visibility.Collapsed;
             if(show){
                 var local=DateTime.Now.ToString("HH:mm",System.Globalization.CultureInfo.InvariantCulture);
                 if(capsuleClock.Text!=local)capsuleClock.Text=local;
             }
         }
-        compactStats.Visibility=!open&&look.Load?Visibility.Visible:Visibility.Collapsed;
-        compactStats.Text="CPU "+(cpuOk?cpu+"%":"—")+(layout.Compact<260?"\nRAM ":"  RAM ")+(ramOk?ram+"%":"—");
+        compactStats.Visibility=!open&&(look.Load||countdownSecond!=null)?Visibility.Visible:Visibility.Collapsed;
+                bool slim=sideHeaderActive&&layout.SideWidth<64;
+        var metrics="CPU"+(slim?"\n":" ")+(cpuOk?cpu+"%":"—")+((sideHeaderActive||layout.Compact<260)?"\nRAM":"  RAM")+(slim?"\n":" ")+(ramOk?ram+"%":"—");
+        compactStats.Text=slim&&countdownSecond!=null?countdownSecond.Replace(" ","\n"):countdownSecond??metrics;
+        if(countdownSecond!=null) identity.ToolTip=countdown+"\n"+countdownSecond+(look.Load?"\n"+metrics.Replace("\n","   "):"");
+        else identity.ToolTip=null;
         // The brief status and the unread state are separate, so timers cannot extinguish the bell.
-        if(!open&&look.Load){
-            if(alarm)identity.Text="Время вышло";
-            else if(watch.Running)identity.Text="Таймер "+watch.Display;
+        if(countdown!=null){
+            identity.Text=slim?countdown.Replace(" ","\n"):countdown;
+            stamp.Visibility=Visibility.Collapsed;
+        }else if(!open&&look.Load){
+            if(alarm&&unread>0)identity.Text=PulseLocale.T("Время вышло");
             else if(playing&&!string.IsNullOrWhiteSpace(track))identity.Text=track;
             else if(DateTime.UtcNow<badgeUntil&&!string.IsNullOrWhiteSpace(badgeLabel))identity.Text=badgeLabel;
             stamp.Visibility=Visibility.Collapsed;
         }else stamp.Visibility=Visibility.Visible;
         unreadBell.Visibility=unread>0?Visibility.Visible:Visibility.Collapsed;if(compactArrow!=null)compactArrow.Visibility=unread>0?Visibility.Collapsed:Visibility.Visible;
-        unreadBell.Content=unread<=1?"🔔":unread>=10?"🔔 +":"🔔 "+unread;
-        unreadBell.ToolTip=unread>0?$"Новых событий: {unread}. {(lastWindowsSender!=null?"Нажми, чтобы открыть приложение последнего уведомления.":"Нажми, чтобы открыть последнее событие в Pulse.")}":null;
+        if(slim&&countdown==null&&playing&&!string.IsNullOrWhiteSpace(track)){identity.ToolTip=track;identity.Text="♫";} unreadBell.Content=slim?"🔔":unread<=1?"🔔":unread>=10?"🔔 +":"🔔 "+unread;
+        unreadBell.ToolTip=unread>0?PulseLocale.Format("Новых событий: {0}. {1}",unread,PulseLocale.T(lastWindowsSender!=null?"Нажми, чтобы открыть приложение последнего уведомления.":"Нажми, чтобы открыть последнее событие в Pulse.")):null;
+        System.Windows.Automation.AutomationProperties.SetName(unreadBell,PulseLocale.T("Уведомления"));
         if(readAll!=null)readAll.IsEnabled=unread>0;
     }
     const int CompactSignalsContract = 17; async Task VerifyCompactMetrics(){

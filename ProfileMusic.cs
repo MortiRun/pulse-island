@@ -14,8 +14,8 @@ sealed partial class Island {
     }
     void PaintProfileMusic(double beat,bool audible){
         bool allow=audible&&audioMotion&&layout.React&&SystemParameters.ClientAreaAnimation;
-        var left=allow&&petImage.Visibility==Visibility.Visible&&layout.LeftMusic!=""?beat:0;
-        var right=allow&&avatarButton.Visibility==Visibility.Visible&&layout.RightMusic!=""?beat:0;
+        var left=allow&&!collectionLeft&&petImage.Visibility==Visibility.Visible&&layout.LeftMusic!=""?beat:0;
+        var right=allow&&layout.RightMode=="Dot"&&avatarButton.Visibility==Visibility.Visible&&layout.RightMusic!=""?beat:0;
         byteBeatLift.Y=1.5*left;
         dotBeatLift.Y=-2.1*right;
         dotBeatLean.Angle=4*right;

@@ -67,9 +67,9 @@ sealed partial class Island {
     }
     Window PulseWindow(string caption,double width,double height,double minWidth,double minHeight,bool resize){
         var w=new Window{
-            Title="Pulse Island · "+caption,Tag=caption,Width=width,Height=height,MinWidth=minWidth,MinHeight=minHeight,
+            Title="Pulse Island · "+PulseLocale.T(caption),Tag=PulseLocale.T(caption),Language=System.Windows.Markup.XmlLanguage.GetLanguage(PulseLocale.Culture.Name),Width=width,Height=height,MinWidth=minWidth,MinHeight=minHeight,
             Owner=this,WindowStartupLocation=WindowStartupLocation.CenterScreen,WindowStyle=WindowStyle.None,AllowsTransparency=true,
-            ResizeMode=resize?ResizeMode.CanResizeWithGrip:ResizeMode.NoResize,ShowInTaskbar=false,ShowActivated=!test,
+            ResizeMode=resize?ResizeMode.CanResizeWithGrip:ResizeMode.NoResize,ShowInTaskbar=false,ShowActivated=!test,Opacity=test&&suppressAutomaticVerify?0:1,
             UseLayoutRounding=true,SnapsToDevicePixels=true,Style=PulseStyle("PanelWindow")
         };
         WindowChrome.SetWindowChrome(w,new WindowChrome{CaptionHeight=42,ResizeBorderThickness=new Thickness(resize?6:0),CornerRadius=new CornerRadius(19),GlassFrameThickness=new Thickness(0),UseAeroCaptionButtons=false});
@@ -79,7 +79,7 @@ sealed partial class Island {
             (typeof(Slider),"PanelRange"),(typeof(ComboBox),"PanelCombo"),(typeof(ComboBoxItem),"PanelComboItem"),(typeof(ListBox),"PanelList"),
             (typeof(ListBoxItem),"PanelListItem"),(typeof(Calendar),"PanelCalendar"),(typeof(System.Windows.Controls.Primitives.ScrollBar),"PanelScrollBar")
         })w.Resources[type]=PulseStyle(key);
-        w.Loaded+=(_,_)=>{if(w.Template.FindName("ClosePanel",w) is Button b)b.Click+=(_,_)=>w.Close();};
+        w.Loaded+=(_,_)=>{if(w.Template.FindName("ClosePanel",w) is Button b){b.ToolTip=PulseLocale.T("Закрыть");System.Windows.Automation.AutomationProperties.SetName(b,PulseLocale.T("Закрыть окно Pulse"));b.Click+=(_,_)=>w.Close();}};
         w.PreviewKeyDown+=(_,e)=>{if(e.Key==Key.Escape){w.Close();e.Handled=true;}};
         w.Closed+=(_,_)=>pulsePanels.Remove(w);
         return w;
@@ -99,11 +99,11 @@ sealed partial class Island {
         var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(b));using var f=File.Create(Path.Combine(AppContext.BaseDirectory,filename));png.Save(f);
     }
     void VerifyPanelTheme(){
-        var old=prefs;var originalLook=look;var originalWallpaper=wallpaper;var when=new Action[]{OpenStudio,OpenLayout,OpenStopwatch,OpenCalendar,OpenNotes,OpenFocus,OpenFiles,OpenClocks,OpenHealth};
+        var old=prefs;var originalLook=look;var originalWallpaper=wallpaper;var when=new Action[]{OpenStudio,OpenLayout,OpenStopwatch,OpenCalendar,OpenNotes,OpenFocus,OpenFiles,OpenClocks,OpenHealth,OpenCalculator,OpenFocusMusicOptions,OpenSettingsHub};
         int n=0;int glassChecks=0;
         try{
             foreach(var openPanel in when)openPanel();
-            if(pulsePanels.Count!=9)throw new IOException("Window inventory: "+pulsePanels.Count);
+            if(pulsePanels.Count!=12)throw new IOException("Window inventory: "+pulsePanels.Count);
             foreach(var mode in new[]{"Тёмная","Светлая","Медь","Система"}){
                 prefs=prefs with{Theme=mode};ApplyTheme();
                 foreach(var w in pulsePanels.ToArray()){
@@ -134,7 +134,7 @@ sealed partial class Island {
                     var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(b));using var f=File.Create(Path.Combine(AppContext.BaseDirectory,"panel-calendar.png"));png.Save(f);
                 }
             }
-            if(glassChecks!=108)throw new IOException("Panel theme/opacity matrix incomplete");
+            if(glassChecks!=144)throw new IOException("Panel theme/opacity matrix incomplete");
             var drawing=new DrawingVisual();
             using(var dc=drawing.RenderOpen())dc.DrawRectangle(Brushes.SteelBlue,null,new Rect(0,0,160,110));
             var testArt=new RenderTargetBitmap(160,110,96,96,PixelFormats.Pbgra32);testArt.Render(drawing);testArt.Freeze();
@@ -147,15 +147,11 @@ sealed partial class Island {
             if(healthWindow?.Template.FindName("PanelSurface",healthWindow) is FrameworkElement health)
                 CaptureWindowGlass(health,"health-same-wallpaper.png");
             look=originalLook;wallpaper=originalWallpaper;ApplyTheme();
-            if(ContextMenu is not ContextMenu menu||menu.Style!=PulseStyle("IslandMenu")||n!=36)throw new IOException("Pulse menu / theme matrix");
+            if(ContextMenu is not ContextMenu menu||menu.Style!=PulseStyle("IslandMenu")||n!=48)throw new IOException("Pulse menu / theme matrix");
             var oldTarget=menu.PlacementTarget;
             try{
                 menu.PlacementTarget=this;menu.IsOpen=true;menu.UpdateLayout();
-                var branch=menu.Items.OfType<MenuItem>().First(x=>x.HasItems&&!x.IsCheckable);
-                branch.ApplyTemplate();branch.IsSubmenuOpen=true;
-                if(branch.Template.FindName("PART_Popup",branch) is not System.Windows.Controls.Primitives.Popup popup||!popup.IsOpen)
-                    throw new IOException("Pulse submenu failed to open");
-                branch.IsSubmenuOpen=false;
+                if(menu.Items.OfType<MenuItem>().Count()!=3||settingsMenuSource==null)throw new IOException("Compact menu / settings source missing");
             }finally{menu.IsOpen=false;menu.PlacementTarget=oldTarget;}
         }finally{foreach(var w in pulsePanels.ToArray())w.Close();prefs=old;look=originalLook;wallpaper=originalWallpaper;ApplyTheme();}
         if(pulsePanels.Count!=0)throw new IOException("Pulse window close cleanup");

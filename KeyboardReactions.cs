@@ -92,7 +92,7 @@ sealed partial class Island {
         if(DateTime.UtcNow>=badgeUntil){
             if(DateTime.UtcNow>=byteStateUntil||byteState==7)PlayByte(7);
             ReactLeft("keys");
-            if(rightHolder is {IsVisible:true}&&rightHolder.RenderTransform is TransformGroup g){
+            if(!collectionRight&&rightHolder is {IsVisible:true}&&rightHolder.RenderTransform is TransformGroup g){
                 var spring=(ScaleTransform)g.Children[0];var lift=(TranslateTransform)g.Children[1];
                 if(SystemParameters.ClientAreaAnimation){
                     var motion=new DoubleAnimationUsingKeyFrames{Duration=TimeSpan.FromMilliseconds(460),FillBehavior=FillBehavior.Stop};

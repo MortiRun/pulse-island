@@ -12,9 +12,13 @@ using System.Windows.Input;
 using System.Windows.Media.Effects;
 using Microsoft.Win32;
 
-sealed record StudioPrefs(int Alpha=82,int ImageMix=54,string Backdrop="Графит",bool Sheen=true,bool Music=true,bool Timer=true,bool Load=true,bool Stopwatch=true,bool Calendar=true,bool Notes=true,bool RhythmRim=false,bool Focus=true,bool Files=true,bool Clocks=true,bool Health=true,int Shade=32);
+sealed record StudioPrefs(int Alpha=82,int ImageMix=54,string Backdrop="Графит",bool Sheen=true,bool Music=true,bool Timer=true,bool Load=true,bool Stopwatch=true,bool Calendar=true,bool Notes=true,bool RhythmRim=false,bool Focus=true,bool Files=true,bool Clocks=true,bool Health=true,int Shade=32,bool Calculator=true);
 sealed partial class Island {
+#if COMPANIONQA
+    static string? QaStudioDir; static string StudioDir => QaStudioDir ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PulseIslandPortable");
+#else
     static string StudioDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PulseIslandPortable");
+#endif
     static string StudioFile => Path.Combine(StudioDir,"studio.json");
     static string WallpaperFile => Path.Combine(StudioDir,"background.png");
     static string NotesFile => Path.Combine(StudioDir,"note.txt");
@@ -63,7 +67,7 @@ sealed partial class Island {
             string tmp=StudioFile+".new";
             File.WriteAllText(tmp,JsonSerializer.Serialize(look),Encoding.UTF8);
             File.Move(tmp,StudioFile,true);
-        }catch{if(backdropStatus!=null)backdropStatus.Text="Изменения применены, но не сохранились.";}
+        }catch{if(backdropStatus!=null)backdropStatus.Text=PulseLocale.T("Изменения применены, но не сохранились.");}
     }
     void ApplyWidgets(){
         if(musicWidget==null||timerWidget==null||loadWidget==null||widgetDock==null)return;
@@ -83,7 +87,7 @@ sealed partial class Island {
         if(look.Focus)widgetDock.Children.Add(DockButton("Фокус",OpenFocus));
         if(look.Files)widgetDock.Children.Add(DockButton("Файлы",OpenFiles));
         if(look.Clocks)widgetDock.Children.Add(DockButton("Часы",OpenClocks,"Часовые пояса"));
-        if(look.Health)widgetDock.Children.Add(DockButton("Сеть и диск",OpenHealth));
+        if(look.Health)widgetDock.Children.Add(DockButton("Сеть и диск",OpenHealth)); if(look.Calculator)widgetDock.Children.Add(DockButton("Калькулятор",OpenCalculator));
         if(widgetDock.Children.Count==0&&!look.Music&&!look.Timer&&!look.Load)
             widgetDock.Children.Add(Txt("Виджеты скрыты",11,dim));
         if(widgetSurface!=null)widgetSurface.Visibility=widgetDock.Children.Count==0?Visibility.Collapsed:Visibility.Visible; FitDockColumns();
@@ -96,10 +100,10 @@ sealed partial class Island {
     }
     static SolidColorBrush S(string hex)=>B(hex);
     static TextBlock ST(string value,double size,bool title=false){var textBlock=new TextBlock{
-        Text=value,FontFamily=new FontFamily("Segoe UI"),FontSize=size,FontWeight=title?FontWeights.SemiBold:FontWeights.Normal,TextWrapping=TextWrapping.Wrap
+        Text=PulseLocale.T(value),FontFamily=new FontFamily("Segoe UI"),FontSize=size,FontWeight=title?FontWeights.SemiBold:FontWeights.Normal,TextWrapping=TextWrapping.Wrap
     }; Tone(textBlock,TextBlock.ForegroundProperty,title?Ink:Soft);Tone(textBlock,UIElement.EffectProperty,"Pulse.DockText"); return textBlock; }
     static Button SB(string text,Action f){
-        var b=new Button{Content=text,Padding=new Thickness(9,5,9,5),Margin=new Thickness(0,0,6,6),MinHeight=30,Cursor=Cursors.Hand};
+        var b=new Button{Content=PulseLocale.T(text),Padding=new Thickness(9,5,9,5),Margin=new Thickness(0,0,6,6),MinHeight=30,Cursor=Cursors.Hand};
         b.SetResourceReference(StyleProperty,"Pulse.SecondaryButton");b.Click+=(_,_)=>f();return b;
     }
     Window BuildStudio(){
@@ -127,7 +131,7 @@ sealed partial class Island {
         visualCol.Children.Add(pick);
         var import=new WrapPanel();
         import.Children.Add(SB("＋ Своя картинка",()=>{
-            var d=new OpenFileDialog{Title="Картинка для Pulse Island",Filter="Картинки|*.png;*.jpg;*.jpeg;*.bmp|Все файлы|*.*",CheckFileExists=true,Multiselect=false};
+            var d=new OpenFileDialog{Title=PulseLocale.T("Картинка для Pulse Island"),Filter=PulseLocale.T("Картинки")+"|*.png;*.jpg;*.jpeg;*.bmp|"+PulseLocale.T("Все файлы")+"|*.*",CheckFileExists=true,Multiselect=false};
             if(d.ShowDialog(w)!=true)return;
             try{
                 var bmp=ReadWallpaper(d.FileName);
@@ -136,8 +140,8 @@ sealed partial class Island {
                 using(var f=File.Create(tmp)){var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(bmp));enc.Save(f);}
                 File.Move(tmp,WallpaperFile,true);
                 wallpaper=bmp;look=look with{Backdrop="Своя картинка"};
-                Refresh();SaveStudio();if(backdropStatus!=null)backdropStatus.Text="Своя картинка сохранена локально.";
-            }catch{if(backdropStatus!=null)backdropStatus.Text="Не удалось открыть картинку. Нужен PNG, JPG или BMP до 15 МБ.";}
+                Refresh();SaveStudio();if(backdropStatus!=null)backdropStatus.Text=PulseLocale.T("Своя картинка сохранена локально.");
+            }catch{if(backdropStatus!=null)backdropStatus.Text=PulseLocale.T("Не удалось открыть картинку. Нужен PNG, JPG или BMP до 15 МБ.");}
         }));
         if(wallpaper!=null)import.Children.Add(SB("Моя картинка",()=>{look=look with{Backdrop="Своя картинка"};Refresh();SaveStudio();}));
         visualCol.Children.Add(import);
@@ -156,9 +160,9 @@ sealed partial class Island {
         AddCheck(widgetCol,"Фокус: 25 + 5 минут",look.Focus,f=>look=look with{Focus=f},true);
         AddCheck(widgetCol,"Прикреплённые файлы",look.Files,f=>look=look with{Files=f},true);
         AddCheck(widgetCol,"Мировые часы",look.Clocks,f=>look=look with{Clocks=f},true);
-        AddCheck(widgetCol,"Сеть и системный диск",look.Health,f=>look=look with{Health=f},true);
+        AddCheck(widgetCol,"Сеть и системный диск",look.Health,f=>look=look with{Health=f},true); AddCheck(widgetCol,"Калькулятор",look.Calculator,f=>look=look with{Calculator=f},true);
         var lab=ST("ТЕМА ИНТЕРФЕЙСА",12,true);lab.Margin=new Thickness(0,12,0,5);widgetCol.Children.Add(lab);
-        var themes=new ComboBox{MinHeight=28,ItemsSource=new[]{"Система","Тёмная","Светлая","Медь"},SelectedItem=prefs.Theme};
+        var themes=new ComboBox{MinHeight=28,ItemsSource=new[]{"Система","Тёмная","Светлая","Медь"},SelectedItem=prefs.Theme}; LocalizeChoices(themes);
         themes.SelectionChanged+=(_,_)=>{if(themes.SelectedItem is string t){prefs=prefs with{Theme=t};Persist();Refresh();}};
         widgetCol.Children.Add(themes);
         var done=SB("Готово",w.Close);done.HorizontalAlignment=HorizontalAlignment.Right;done.MinWidth=90;done.Margin=new Thickness(0,15,0,0);outer.Children.Add(done);
@@ -167,14 +171,14 @@ sealed partial class Island {
     }
     static FrameworkElement SliderRow(string label,int min,int max,int value,Action<int> move,Action save){
         var p=new StackPanel{Margin=new Thickness(0,8,0,0)};
-        var line=ST(label+" · "+value+"%",11);p.Children.Add(line);
+        var line=ST(PulseLocale.T(label)+" · "+value+"%",11);p.Children.Add(line);
         var s=new Slider{Minimum=min,Maximum=max,Value=value,IsSnapToTickEnabled=true,TickFrequency=1,Margin=new Thickness(0,1,0,0)};
-        s.ValueChanged+=(_,_)=>{int x=(int)s.Value;line.Text=label+" · "+x+"%";move(x);};
+        s.ValueChanged+=(_,_)=>{int x=(int)s.Value;line.Text=PulseLocale.T(label)+" · "+x+"%";move(x);};
         s.PreviewMouseUp+=(_,_)=>save();s.KeyUp+=(_,_)=>save();
         p.Children.Add(s);return p;
     }
     void AddCheck(Panel host,string name,bool active,Action<bool> setter,bool update=false){
-        var c=new CheckBox{Content=name,IsChecked=active,Margin=new Thickness(0,7,0,1)};
+        var c=new CheckBox{Content=PulseLocale.T(name),IsChecked=active,Margin=new Thickness(0,7,0,1)};
         void Change(){setter(c.IsChecked==true);if(update){ApplyWidgets();SaveStudio();}}
         c.Checked+=(_,_)=>Change();c.Unchecked+=(_,_)=>Change();host.Children.Add(c);
     }
@@ -310,6 +314,7 @@ sealed partial class Island {
         return PulseWindow(title,350,height+24,350,height+24,false);
     }
     Window? stopwatchWindow,calendarWindow,noteWindow;
+    Action? RefreshCalendarLocale;
     void OpenStopwatch(){
         if(stopwatchWindow is {IsVisible:true}){stopwatchWindow.Activate();return;}
         var w=WidgetWindow("Секундомер",215);stopwatchWindow=w;
@@ -322,14 +327,16 @@ sealed partial class Island {
         panel.Children.Add(row);w.Content=panel;w.Closed+=(_,_)=>{stopwatchWindow=null;stopwatchReadout=null;stopwatchToggle=null;};w.Show();
     }
     string StopwatchValue()=>stopWatch.Elapsed.ToString(@"hh\:mm\:ss\.f",CultureInfo.InvariantCulture);
-    void RefreshStopwatch(){if(stopwatchReadout!=null)stopwatchReadout.Text=StopwatchValue();if(stopwatchToggle!=null)stopwatchToggle.Content=stopWatch.IsRunning?"Пауза":"Старт";}
+    void RefreshStopwatch(){if(stopwatchReadout!=null)stopwatchReadout.Text=StopwatchValue();if(stopwatchToggle!=null)stopwatchToggle.Content=PulseLocale.T(stopWatch.IsRunning?"Пауза":"Старт");}
     void OpenCalendar(){
         if(calendarWindow is {IsVisible:true}){calendarWindow.Activate();return;}
         var w=WidgetWindow("Календарь",307);calendarWindow=w;
         var box=new StackPanel{Margin=new Thickness(16)};
-        box.Children.Add(ST(DateTime.Today.ToString("D",CultureInfo.GetCultureInfo("ru-RU")),16,true));
-        var cal=new System.Windows.Controls.Calendar{DisplayDate=DateTime.Today,SelectedDate=DateTime.Today,HorizontalAlignment=HorizontalAlignment.Center,Margin=new Thickness(0,11,0,0),Language=System.Windows.Markup.XmlLanguage.GetLanguage("ru-RU")};box.Children.Add(cal);
-        w.Content=box;w.Closed+=(_,_)=>calendarWindow=null;w.Show();
+        var dateHeading=ST(DateTime.Today.ToString("D",PulseLocale.Culture),16,true);box.Children.Add(dateHeading);
+        var cal=new System.Windows.Controls.Calendar{DisplayDate=DateTime.Today,SelectedDate=DateTime.Today,HorizontalAlignment=HorizontalAlignment.Center,Margin=new Thickness(0,11,0,0),Language=System.Windows.Markup.XmlLanguage.GetLanguage(PulseLocale.Culture.Name),FirstDayOfWeek=PulseLocale.Culture.DateTimeFormat.FirstDayOfWeek};box.Children.Add(cal);
+        cal.Loaded+=(_,_)=>{void Walk(DependencyObject root){if(root is Button btn){if(btn.Name=="PART_PreviousButton")btn.ToolTip=PulseLocale.T("Назад");if(btn.Name=="PART_NextButton")btn.ToolTip=PulseLocale.T("Вперёд");if(btn.Name is "PART_PreviousButton" or "PART_NextButton")System.Windows.Automation.AutomationProperties.SetName(btn,(string)btn.ToolTip);}for(int i=0;i<VisualTreeHelper.GetChildrenCount(root);i++)Walk(VisualTreeHelper.GetChild(root,i));}Walk(cal);};
+        RefreshCalendarLocale=()=>{dateHeading.Text=DateTime.Today.ToString("D",PulseLocale.Culture);cal.Language=System.Windows.Markup.XmlLanguage.GetLanguage(PulseLocale.Culture.Name);cal.FirstDayOfWeek=PulseLocale.Culture.DateTimeFormat.FirstDayOfWeek;};
+        w.Content=box;w.Closed+=(_,_)=>{calendarWindow=null;RefreshCalendarLocale=null;};w.Show();
     }
     void OpenNotes(){
         if(noteWindow is {IsVisible:true}){noteWindow.Activate();return;}
@@ -339,12 +346,12 @@ sealed partial class Island {
         string current="";try{if(!test&&new FileInfo(NotesFile).Length<=25_000)current=File.ReadAllText(NotesFile);}catch{}
         var note=new TextBox{Text=current,MaxLength=4000,AcceptsReturn=true,TextWrapping=TextWrapping.Wrap,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Height=163,Margin=new Thickness(0,8,0,8),Padding=new Thickness(8),BorderThickness=new Thickness(1)};
         box.Children.Add(note);var state=ST("Хранится только на этом ПК. Не для паролей.",11);box.Children.Add(state);
-        box.Children.Add(SB("Сохранить",()=>{try{Directory.CreateDirectory(StudioDir);File.WriteAllText(NotesFile,note.Text,Encoding.UTF8);state.Text="Заметка сохранена.";}catch{state.Text="Файл заметки недоступен.";}}));
+        box.Children.Add(SB("Сохранить",()=>{try{Directory.CreateDirectory(StudioDir);File.WriteAllText(NotesFile,note.Text,Encoding.UTF8);state.Text=PulseLocale.T("Заметка сохранена.");}catch{state.Text=PulseLocale.T("Файл заметки недоступен.");}}));
         w.Content=box;w.Closed+=(_,_)=>noteWindow=null;w.Show();
     }
     void VerifyStudio(){
         var original=look;
-        look=new(Alpha:36,ImageMix:65,Backdrop:"Графит",Music:false,Timer:false,Load:true,Calendar:false,Notes:false,Stopwatch:true,Focus:false,Files:false,Clocks:false,Health:false);
+        look=new(Alpha:36,ImageMix:65,Backdrop:"Графит",Music:false,Timer:false,Load:true,Calendar:false,Notes:false,Stopwatch:true,Focus:false,Files:false,Clocks:false,Health:false,Calculator:false);
         ApplyWidgets();
         if(musicWidget?.Visibility!=Visibility.Collapsed||timerWidget?.Visibility!=Visibility.Collapsed||loadWidget?.Visibility!=Visibility.Visible||widgetDock?.Children.Count!=1)throw new InvalidDataException("widget switches");
         if(MakeBackdrop(true) is not LinearGradientBrush b||b.GradientStops[0].Color.A!=92)throw new InvalidDataException("live alpha");

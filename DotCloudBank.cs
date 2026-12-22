@@ -6,7 +6,7 @@ using System.Windows.Media.Imaging;
 
 sealed partial class Island {
     static string DotCloudRoot=>Path.Combine(StudioDir,"DotCloud");
-    Dictionary<string,DotClip>? dotLocalClips;
+    static readonly HashSet<string> TrustedDotClips=new(StringComparer.Ordinal){"wink","double-blink","blossie-look-around","key-press","thinking-inspecting","wave","eye-smile","curious-tilt","slow-nod","little-hop","squish-and-stretch","breathe","lean-in-to-read","double-take","little-shiver","work-underline","take-a-bow","peek","float","shimmy","look-around","lean-closer","squint","trace-a-triangle","eyes-closed","one-eye-at-a-time","rock-to-rest","look-up-and-nod","turn-to-profile","low-sweep","raise-a-brow","slow-to-open","chin-dip","bank-at-the-edge","perk-little-hop","unfold","come-closer","backflip","watch-overhead","read-below","pirouette","barrel-roll","drift-up","study-find-the-middle","study-factor-down","study-odd-one-left","work-count-through","work-proof-two-columns","work-work-the-eraser","pulse-two-ticks-and-a-hold","busy-two-lane-dash","busy-auger-walk","thinking-considering-two-options","thinking-disagreeing"}; Dictionary<string,DotClip>? dotLocalClips;
     BitmapSource? dotLocalPortrait;
     string? dotCloudCurrent;
     string? dotCloudRejected;
@@ -31,16 +31,16 @@ sealed partial class Island {
                 var clip=new FileInfo(Path.Combine(folder,"AvatarFrames",v[0]+".png"));
                 if(!clip.Exists||clip.Length is <200 or >12_000_000||!next.TryAdd(v[0],new DotClip(n,ms,unique,clip.FullName)))return Reject(key);
             }
-            if(next.Count!=54||dotClips.Count!=54||!next.Keys.ToHashSet(StringComparer.Ordinal).SetEquals(dotClips.Keys))return Reject(key);
+            if(!TrustedDotClips.SetEquals(next.Keys))return Reject(key);
             var pic=new FileInfo(Path.Combine(folder,"Avatar.png"));
             if(!pic.Exists||pic.Length is <200 or >2_000_000)return Reject(key);
             using var f=pic.OpenRead();
             var b=BitmapFrame.Create(f,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad);
             if(b.PixelWidth is <96 or >512||b.PixelHeight is <96 or >512)return Reject(key);
             b.Freeze();
-            dotLocalPortrait??=originalDot??avatarDisk;
-            dotLocalClips??=new Dictionary<string,DotClip>(dotClips,StringComparer.Ordinal);
-            dotCloudCurrent=key;dotCloudRejected=null;followedAccent=null;
+            if(dotLocalClips==null){dotLocalPortrait=originalDot??avatarDisk;
+            dotLocalClips=new Dictionary<string,DotClip>(dotClips,StringComparer.Ordinal);}
+            dotCloudCurrent=key;dotCloudRejected=null;
             InstallDotBank(b,next);
             if(File.ReadAllText(mark.FullName).Trim()==key){
                 string tmp=Path.Combine(DotCloudRoot,"applied.tmp");
@@ -53,7 +53,7 @@ sealed partial class Island {
         catch(FormatException){return dotCloudCurrent!=null;}
     }
     bool Reject(string key){dotCloudRejected=key;return dotCloudCurrent!=null;}
-    void InstallDotBank(BitmapSource b,IReadOnlyDictionary<string,DotClip> clips){
+    void InstallDotBank(BitmapSource? b,IReadOnlyDictionary<string,DotClip> clips){
         dotImages.Clear();dotClips.Clear();
         foreach(var (id,clip) in clips)dotClips.Add(id,clip);
         dotFace="";dotLastFrame="";dotManual=false;dotNextIdle=DateTime.UtcNow.AddSeconds(1);
@@ -62,10 +62,11 @@ sealed partial class Island {
     }
     void ClearCloudDot(){
         dotCloudCurrent=null;dotCloudRejected=null;
-        if(dotLocalPortrait is { } p&&dotLocalClips is { } clips)InstallDotBank(p,clips);
+        if(dotLocalClips is { } clips)InstallDotBank(dotLocalPortrait,clips);
         try{
             string marker=Path.Combine(DotCloudRoot,"applied.txt");
             if(File.Exists(marker))File.Delete(marker);
         }catch(IOException){}catch(UnauthorizedAccessException){}
     }
 }
+

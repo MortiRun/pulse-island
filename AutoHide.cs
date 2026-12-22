@@ -15,6 +15,11 @@ sealed partial class Island {
         if(!InRect(p,screen)||p.X<island.L-12||p.X>=island.R+12)return false;
         return bottom?p.Y>=screen.B-5:p.Y<screen.T+5;
     }
+    static bool AtIslandEdge(ScreenPoint p,ScreenRect screen,ScreenRect island,string place){
+        if(!IsSideDock(place))return AtIslandEdge(p,screen,island,place.StartsWith("Снизу",StringComparison.Ordinal));
+        if(!InRect(p,screen)||p.Y<island.T-12||p.Y>=island.B+12)return false;
+        return place=="Слева по центру"?p.X<screen.L+5:p.X>=screen.R-5;
+    }
     void SetupAutoHide(ContextMenu menu){
         var item=new MenuItem{Header="Автоскрытие островка",IsCheckable=true,IsChecked=layout.AutoHide,
             ToolTip="Появляется у края экрана под мышью и при уведомлении."};
@@ -35,7 +40,7 @@ sealed partial class Island {
         var monitor=MonitorFromWindow(w,2);
         var info=new ScreenInfo{Size=Marshal.SizeOf<ScreenInfo>()};
         if(monitor==IntPtr.Zero||!GetMonitorInfo(monitor,ref info))return;
-        var edge=AtIslandEdge(pos,info.Full,body,layout.Place.StartsWith("Снизу",StringComparison.Ordinal));
+        var edge=AtIslandEdge(pos,info.Full,body,layout.Place);
         DriveAutoHide(DateTime.UtcNow,edge,!hiddenByAutoHide&&InRect(pos,body,3));
     }
     void DriveAutoHide(DateTime now,bool edge,bool overIsland){

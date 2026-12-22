@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 sealed partial class Island {
     void VerifyAutoHideSwitch(){
-        var item=ContextMenu.Items.OfType<MenuItem>().SingleOrDefault(x=>Equals(x.Header,"Автоскрытие островка"));
+        var item=settingsMenuSource!.Items.OfType<MenuItem>().SingleOrDefault(x=>Equals(x.Header,"Автоскрытие островка"));
         if(item is not {IsCheckable:true,IsChecked:false})throw new InvalidDataException("autohide switch must exist and default off");
         var screen=new ScreenRect{L=-1920,T=0,R=0,B=1080};
         var panel=new ScreenRect{L=-1110,T=7,R=-810,B=49};

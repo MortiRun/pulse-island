@@ -15,7 +15,7 @@ sealed partial class Island {
             return null;
         }
         var original=layout;var origOpen=open;int origUnread=unread;
-        var menu=ContextMenu.Items.OfType<MenuItem>().FirstOrDefault(i=>Equals(i.Header,"Часы в капсуле"));
+        var menu=settingsMenuSource!.Items.OfType<MenuItem>().FirstOrDefault(i=>Equals(i.Header,"Часы в капсуле"));
         Need(menu is {IsCheckable:true,IsChecked:true},"compact clock toggle missing or default off");
         try{
             open=false;layout=layout with{Compact=172,CompactHeight=40,

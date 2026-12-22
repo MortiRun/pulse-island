@@ -20,7 +20,7 @@ sealed partial class Island {
                     dc.DrawRoundedRectangle(mintBrush,null,new Rect(4+i*4.6,(30-h)*.5,2.8,h),1.4,1.4);
                 }
             }else if(kind is "auto-headphones" or "auto-speaker"){string glyph=kind=="auto-headphones"?"🎧":"🔊";var ft=new FormattedText(glyph,CultureInfo.InvariantCulture,FlowDirection.LeftToRight,new Typeface("Segoe UI Emoji"),17+2*meter,mintBrush,1);dc.DrawText(ft,new Point((30-ft.Width)*.5,3));for(int i=0;i<3;i++){double h=EqHeight(i,meter,time)*.35;dc.DrawRoundedRectangle(mintBrush,null,new Rect(10+i*4,26-h,2,h),1,1);}}else{
-                string[] decor=["А","Б","В"];
+                string[] decor=[PulseLocale.T("А"),PulseLocale.T("Б"),PulseLocale.T("В")];
                 int ix=Math.Clamp((int)(time*3.4),0,2);double t=Math.Clamp(time*3.4-ix,0,1);
                 var ft=new FormattedText(decor[ix],CultureInfo.GetCultureInfo("ru-RU"),FlowDirection.LeftToRight,new Typeface("Segoe UI Semibold"),17,letters,1);
                 dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(110,36,24,57)),new Pen(letters,1),new Rect(5,5,20,20),5,5);

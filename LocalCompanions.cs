@@ -11,7 +11,7 @@ sealed partial class Island {
     bool companionHost;
     string? CompanionAsset(string name){
         if(!companionHost)return null;
-        var localPath=Path.Combine(LocalCompanionDir,name); var dotPack=Path.Combine(AppContext.BaseDirectory,"DotPack"); var dotPath=Path.Combine(dotPack,name); var useDotPack=(name=="Avatar.png"||name.StartsWith("AvatarFrames"+Path.DirectorySeparatorChar,StringComparison.Ordinal))&&File.Exists(Path.Combine(dotPack,"complete.on")); var path=useDotPack?dotPath:localPath;
+        var path=Path.Combine(LocalCompanionDir,name);
         try {
             var file=new FileInfo(path);
             return file.Exists&&file.Length>0&&file.Length<=12_000_000?path:null;

@@ -19,19 +19,19 @@ sealed partial class Island {
     };
     void SetupDotFace(ContextMenu menu){
         try{
-            if(avatarDisk==null)return;
-            if(CompanionAsset(Path.Combine("AvatarFrames","motion.tsv")) is not { } manifest)return;
+            if(avatarDisk!=null && CompanionAsset(Path.Combine("AvatarFrames","motion.tsv")) is string manifest){
+            
             foreach(string line in File.ReadLines(manifest)){
                 var v=line.Split('\t');
                 if(v.Length!=4||v[0].Length<1||v[0].Length>60||v[0].Any(x=>!(x is >= 'a' and <= 'z' or >= '0' and <= '9' or '-'))||
                     !int.TryParse(v[1],out int n)||n<4||n>180||!int.TryParse(v[2],out int ms)||ms<35||ms>90||!int.TryParse(v[3],out int distinct)||distinct<3)continue;
                 if(CompanionAsset(Path.Combine("AvatarFrames",v[0]+".png")) is string path)dotClips.TryAdd(v[0],new DotClip(n,ms,distinct,path));
             }
-        } catch(IOException){}catch(UnauthorizedAccessException){}
-        if(dotClips.Count==0)return;
+        }} catch(IOException){}catch(UnauthorizedAccessException){}
+        
         avatarButton.Width=39;avatarButton.Height=39;
         var options=new MenuItem{Header=$"Значок · родные анимации ({dotClips.Count})"};
-        foreach(var id in dotClips.Keys.OrderBy(x=>DotTitles.ContainsKey(x)?0:1).ThenBy(x=>x,StringComparer.Ordinal)){
+        foreach(var id in TrustedDotClips.OrderBy(x=>DotTitles.ContainsKey(x)?0:1).ThenBy(x=>x,StringComparer.Ordinal)){
             var item=new MenuItem{Header=DotTitles.GetValueOrDefault(id,id.Replace('-',' '))};
             item.Click+=(_,_)=>StartDotFace(id,true);
             options.Items.Add(item);
@@ -56,7 +56,7 @@ sealed partial class Island {
             img.Freeze();
             var result=new CroppedBitmap[clip.Count];
             for(int i=0;i<clip.Count;i++){
-                var b=new CroppedBitmap(img,new Int32Rect((i%8)*144+10,(i/8)*144+10,124,124));b.Freeze(); var colored=ApplyCodexAccent(b); result[i]=colored as CroppedBitmap??new CroppedBitmap(colored,new Int32Rect(0,0,124,124)); result[i].Freeze();
+                var b=new CroppedBitmap(img,new Int32Rect((i%8)*144+10,(i/8)*144+10,124,124));b.Freeze(); result[i]=b;
             }
             // Bound steady-state image resources; an album preview does not load everything permanently.
             if(dotImages.Count>=8)dotImages.Remove(dotImages.Keys.First(x=>x!=dotFace));
@@ -72,7 +72,7 @@ sealed partial class Island {
         dotFace=id;dotManual=manual;dotFaceStart=DateTime.UtcNow;dotLastFrame="";
         UpdateDotFace();
     }
-    void UpdateDotFace(){
+    void UpdateDotFace(){ if(layout.RightMode==PulseMascot.Mode||collectionRight)return;
         if(layout.RightMode!="Dot"||avatarDisk==null||!layout.React||!SystemParameters.ClientAreaAnimation){if(avatarDisk!=null&&avatarButton.Source!=avatarDisk)avatarButton.Source=avatarDisk;dotFace="";dotManual=false;return;}
         var now=DateTime.UtcNow;
         if(dotFace.Length>0&&dotClips.TryGetValue(dotFace,out var clip)&&DotImages(dotFace) is { } poses){
@@ -91,7 +91,7 @@ sealed partial class Island {
             else StartDotFace(dotIdles[dotIdleIndex++%dotIdles.Length]);
         }
     }
-    void DotEventMotion(string kind){
+    void DotEventMotion(string kind){ PulseMascotEvent(kind);
         switch(kind){
             case "chat-typing": StartDotFace("key-press");break;
             case "chat-sent": StartDotFace("lean-in-to-read");break;
@@ -122,3 +122,4 @@ sealed partial class Island {
         }finally{dotFace="";dotManual=false;avatarButton.Source=avatarDisk;layout=old;ApplyBadges();}
     }
 }
+

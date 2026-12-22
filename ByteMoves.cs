@@ -43,7 +43,7 @@ sealed partial class Island {
     }
     void SetupByteMoves(ContextMenu menu,Border pet){
         byteNeutralAvailable=ByteCellHasInk(0,6);
-        if(petAtlas==null)return;
+        // A followed pet can arrive after initialization.
         pet.MouseEnter+=(_,_)=>{
             var now=DateTime.UtcNow;
             if(now<byteHoverAfter||now<byteStateUntil)return;

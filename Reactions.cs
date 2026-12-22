@@ -28,16 +28,16 @@ sealed partial class Island {
             case "ChatReply":BroadcastReaction("Ответ","chat-reply",7);break;
             case "DotWorking":BroadcastReaction("В работе","dot-working",20);break;
             case "DotDone":BroadcastReaction("Готово","dot-done",8);break;
-            case "Dot":ShowNotice("Dot","Сигнал от Dot");break;
-            case "Codex":ShowNotice("Codex","Ход завершён");break;
+            case "Dot":ShowOwnedNotice("Dot","Сигнал от Dot");break;
+            case "Codex":ShowOwnedNotice("Codex","Ход завершён");break;
         }
     }
     void BroadcastReaction(string text,string kind,int seconds){
         lastReactiveKind=kind;reactiveEvents++;
         ReactBadge(kind is "chat-reply" or "dot-done");
-        badgeLabel=text;badgeUntil=DateTime.UtcNow.AddSeconds(seconds);
-        if(open&&kind.StartsWith("chat-",StringComparison.Ordinal))notice.Text=text+" · локальный сигнал браузера";
-        else if(open&&kind.StartsWith("dot-",StringComparison.Ordinal))notice.Text=text+" · Dot";
+        badgeLabel=PulseLocale.T(text);ownedReactionBadge=text;badgeUntil=DateTime.UtcNow.AddSeconds(seconds);
+        if(open&&kind.StartsWith("chat-",StringComparison.Ordinal))notice.Text=PulseLocale.T(text)+PulseLocale.T(" · локальный сигнал браузера");
+        else if(open&&kind.StartsWith("dot-",StringComparison.Ordinal))notice.Text=PulseLocale.T(text)+" · Dot";
         ReactLeft(kind); DotEventMotion(kind);
         switch(kind){
             case "chat-typing": PlayByte(6,3); break;
@@ -48,8 +48,8 @@ sealed partial class Island {
         }
         PaintTimer();
     }
-    void ReactLeft(string kind){
-        if(leftReactLift==null||layout.LeftMode=="Скрыть")return;
+    void ReactLeft(string kind){CollectionEvent(kind);
+        if(collectionLeft||leftReactLift==null||layout.LeftMode=="Скрыть")return;
         var tint=new SolidColorBrush(B(kind=="network-down"?"#E9A499":kind=="chat-reply"||kind=="dot-done"?"#6BE2DE":"#8DB6FF").Color){Opacity=.40};
         badge.Background=tint;
         if(SystemParameters.ClientAreaAnimation){
@@ -63,7 +63,7 @@ sealed partial class Island {
         }
     }
     void ReactSoundAccent(){
-        if(!layout.React||rightHolder==null||!rightHolder.IsVisible||!SystemParameters.ClientAreaAnimation)return;
+        if(collectionRight||!layout.React||rightHolder==null||!rightHolder.IsVisible||!SystemParameters.ClientAreaAnimation)return;
         if(DateTime.UtcNow-lastAmbientRight<TimeSpan.FromMilliseconds(350)||DateTime.UtcNow<badgeUntil)return;
         if(rightHolder.RenderTransform is not TransformGroup group || group.Children[0] is not ScaleTransform sw)return;
         lastAmbientRight=DateTime.UtcNow;StartStock("music"); ReactMusicProfile();

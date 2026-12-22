@@ -2,7 +2,7 @@ using System.Windows;
 
 sealed partial class Island {
     void PaintCapsuleHeader(){
-        // Apply compact sizing only to the header and interpolate to its original expanded dimensions.
+        if(sideHeaderActive)return; // Apply compact sizing only to the header and interpolate to its original expanded dimensions.
         double h=layout.CompactHeight+(NormalCapsuleHeight-layout.CompactHeight)*aperture;
         if(Math.Abs(h-lastHeaderHeight)<.05)return;
         lastHeaderHeight=h;

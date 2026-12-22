@@ -17,7 +17,7 @@ sealed partial class Island {
         }
         const string sample="QA guest title";
         var original=layout;var originalUnread=unread;var wasOpen=open;
-        var switchItem=ContextMenu.Items.OfType<MenuItem>().FirstOrDefault(i=>Equals(i.Header,"Облачко уведомлений"));
+        var switchItem=settingsMenuSource!.Items.OfType<MenuItem>().FirstOrDefault(i=>Equals(i.Header,"Облачко уведомлений"));
         Need(switchItem is {IsCheckable:true,IsChecked:true},"notification bubble setting missing");
         try{
             testingNoticeBubble=true;
